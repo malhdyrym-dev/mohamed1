@@ -309,7 +309,6 @@
       border: 1px solid var(--card-border) !important;
       box-shadow: var(--shadow-3d), var(--inner-highlight) !important;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-      transform-style: preserve-3d;
     }
 
     .news-card {
@@ -331,12 +330,21 @@
       justify-content: center;
       overflow: hidden;
     }
-    .card-media-wrapper img, .card-media-wrapper video {
+    .card-media-wrapper img {
       width: 100%;
       max-height: 390px;
       object-fit: contain;
       cursor: zoom-in;
       transition: transform 0.5s ease;
+    }
+    .card-media-wrapper video {
+      width: 100%;
+      max-height: 390px;
+      object-fit: contain;
+      background: #000;
+      position: relative;
+      z-index: 6;
+      pointer-events: auto !important;
     }
     .news-card:hover .card-media-wrapper img {
       transform: scale(1.03);
@@ -351,13 +359,12 @@
       padding: 5px 14px;
       border-radius: 12px;
       font-weight: 800;
-      z-index: 5;
+      z-index: 7;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      transform: translateZ(20px);
+      pointer-events: none;
     }
     .card-content {
       padding: 18px;
-      transform: translateZ(15px);
     }
     .card-news-title {
       font-size: 1.2rem;
@@ -381,11 +388,20 @@
       flex-direction: column;
       justify-content: space-between;
     }
+    .poster-header-badges {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(15, 20, 34, 0.92);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
     .poster-media-box {
       position: relative;
-      background: #0f1422;
+      background: #000000;
       min-height: 220px;
-      max-height: 340px;
+      max-height: 360px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -393,7 +409,7 @@
     }
     .poster-media-box img {
       width: 100%;
-      max-height: 340px;
+      max-height: 360px;
       object-fit: cover;
       cursor: zoom-in;
       transition: transform 0.4s ease;
@@ -403,9 +419,13 @@
     }
     .poster-media-box video {
       width: 100%;
-      max-height: 340px;
+      max-height: 360px;
       object-fit: contain;
-      background: #000;
+      background: #000000;
+      position: relative;
+      z-index: 10;
+      pointer-events: auto !important;
+      touch-action: manipulation;
     }
 
     /* Rich Editor */
@@ -535,7 +555,7 @@
 
   <script>
     // =========================================================================
-    // إعدادات التخزين السحابي للفيديوهات المضغوطة
+    // إعدادات التخزين السحابي للفيديوهات
     // =========================================================================
     const VIDEO_UPLOAD_CONFIG = {
       provider: 'base64', // 'base64' | 'firebase_storage' | 'cloudinary'
@@ -718,17 +738,17 @@
 
             <!-- Smart Video Drag & Drop + Client-Side Compression (Admin) -->
             <div class="col-12 mt-3">
-              <label class="form-label small fw-bold text-success"><i class="fa-solid fa-video me-1"></i>فيديو (ضغط تلقائي ذكي داخل المتصفح قبل الرفع):</label>
+              <label class="form-label small fw-bold text-success"><i class="fa-solid fa-video me-1"></i>فيديو (تجهيز ذكي مع دعم كامل للتقديم والتأخير):</label>
               <div class="video-drop-zone" id="adminVideoDropZone" onclick="document.getElementById('adminVideoFileInput').click()">
                 <i class="fa-solid fa-cloud-arrow-up fs-2 text-success mb-2"></i>
                 <div class="fw-bold small">اسحب الفيديو وأفلته هنا، أو اضغط لاختيار فيديو من جهازك</div>
-                <div class="text-muted" style="font-size: 0.75rem;">سيتم ضغط الفيديو تلقائياً لتقليل الحجم وتسريع الرفع مع الحفاظ على الجودة</div>
+                <div class="text-muted" style="font-size: 0.75rem;">يدعم MP4 و WebM مع إمكانية التقديم والتأخير الكامل</div>
                 <input type="file" id="adminVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'newsVideoUrl', 'adminVideoProgressWrap', 'newsSubmitBtn')">
               </div>
               <input type="hidden" id="newsVideoUrl">
               <div id="adminVideoProgressWrap" class="d-none mt-2">
                 <div class="d-flex justify-content-between small fw-bold mb-1">
-                  <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو...</span>
+                  <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري تجهيز الفيديو...</span>
                   <span class="video-percent-text">0%</span>
                 </div>
                 <div class="progress" style="height: 10px; border-radius: 10px;">
@@ -784,7 +804,7 @@
             </div>
 
             <div class="col-md-6 mt-2">
-              <label class="form-label small fw-bold"><i class="fa-solid fa-video me-1 text-danger"></i>رفع فيديو الإعلان (متوافق مع الهواتف):</label>
+              <label class="form-label small fw-bold"><i class="fa-solid fa-video me-1 text-danger"></i>رفع فيديو الإعلان (بوضوح كامل مع التقديم والتأخير):</label>
               <input type="file" id="posterVideoInput" class="form-control form-control-sm" accept="video/mp4,video/webm,video/*" onchange="handleSmartVideoInput(this, 'posterVideoUrl', 'posterVideoProgressWrap', 'posterSubmitBtn')">
               <input type="hidden" id="posterVideoUrl">
               <div id="posterVideoProgressWrap" class="d-none mt-2">
@@ -883,7 +903,7 @@
               </select>
               <div id="podVideoProgressWrap" class="d-none mt-2">
                 <div class="d-flex justify-content-between small fw-bold mb-1">
-                  <span class="video-status-text text-primary">جاري الضغط...</span>
+                  <span class="video-status-text text-primary">جاري التجهيز...</span>
                   <span class="video-percent-text">0%</span>
                 </div>
                 <div class="progress" style="height: 8px;">
@@ -1085,17 +1105,17 @@
 
           <!-- Smart Video Drag & Drop + Client-Side Compression (Reporter) -->
           <div class="col-12 mt-3">
-            <label class="form-label small fw-bold text-success"><i class="fa-solid fa-film me-1"></i>رفع فيديو التغطية (ضغط تلقائي فائق السرعة):</label>
+            <label class="form-label small fw-bold text-success"><i class="fa-solid fa-film me-1"></i>رفع فيديو التغطية:</label>
             <div class="video-drop-zone" id="reporterVideoDropZone" onclick="document.getElementById('reporterVideoFileInput').click()">
               <i class="fa-solid fa-video fs-2 text-success mb-2"></i>
               <div class="fw-bold small">اسحب الفيديو وأفلته هنا، أو اضغط للاختيار</div>
-              <div class="text-muted" style="font-size: 0.75rem;">يدعم MP4, MOV, WebM — يتم ضغط الفيديو في المتصفح تلقائياً قبل الإرسال</div>
+              <div class="text-muted" style="font-size: 0.75rem;">يدعم MP4, MOV, WebM مع إمكانية التقديم والتأخير الكامل</div>
               <input type="file" id="reporterVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'reporterNewsVideoUrl', 'reporterVideoProgressWrap', 'reporterSubmitBtn')">
             </div>
             <input type="hidden" id="reporterNewsVideoUrl">
             <div id="reporterVideoProgressWrap" class="d-none mt-2">
               <div class="d-flex justify-content-between small fw-bold mb-1">
-                <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو...</span>
+                <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري تجهيز الفيديو...</span>
                 <span class="video-percent-text">0%</span>
               </div>
               <div class="progress" style="height: 10px; border-radius: 10px;">
@@ -1253,7 +1273,7 @@
     let unifiedLoginModalInstance = null;
 
     // =========================================================================
-    // محول Base64 إلى Blob URL لضمان تشغيل الفيديو على جميع الهواتف بدون خطأ MIME
+    // محول Base64 إلى Blob URL لضمان تشغيل الفيديو والتقديم والتأخير على الهواتف
     // =========================================================================
     function getPlayableVideoUrl(rawUrl) {
       if (!rawUrl) return '';
@@ -1278,6 +1298,26 @@
         console.warn("Fallback to raw data URL:", e);
         return rawUrl;
       }
+    }
+
+    // إصلاح مدة الفيديو وإمكانية التقديم والتأخير (Seeking) لأي فيديو مضغوط
+    function fixVideoSeekability(videoEl) {
+      if (!videoEl || videoEl.dataset.seekFixed) return;
+      videoEl.dataset.seekFixed = 'true';
+
+      videoEl.addEventListener('loadedmetadata', function() {
+        if (videoEl.duration === Infinity || isNaN(videoEl.duration)) {
+          videoEl.currentTime = 1e101;
+          videoEl.ontimeupdate = function() {
+            this.ontimeupdate = null;
+            videoEl.currentTime = 0;
+          };
+        }
+      });
+    }
+
+    function initAllVideoSeekFixes() {
+      document.querySelectorAll('video').forEach(fixVideoSeekability);
     }
 
     // =========================================================================
@@ -1381,9 +1421,9 @@
 
     function applyVanillaTilt() {
       if (typeof VanillaTilt !== 'undefined') {
-        const elements = document.querySelectorAll('.news-card, .tilt-item');
+        const elements = document.querySelectorAll('.tilt-item:not(.no-tilt)');
         elements.forEach(el => {
-          if (!el.vanillaTilt) {
+          if (!el.vanillaTilt && !el.querySelector('video')) {
             VanillaTilt.init(el, {
               max: 5,
               speed: 450,
@@ -1397,7 +1437,7 @@
     }
 
     // =========================================================================
-    // 2. محرك ضغط الفيديوهات المتوافق مع الهواتف (MP4 / VP8 Clean MIME)
+    // 2. محرك تجهيز وضغط الفيديوهات بدون شاشة سوداء ومع دعم التقديم والتأخير
     // =========================================================================
     function formatBytes(bytes) {
       if (bytes === 0) return '0 Bytes';
@@ -1469,13 +1509,14 @@
     async function compressVideoInBrowser(file, onProgress) {
       return new Promise((resolve, reject) => {
         const video = document.createElement('video');
-        video.preload = 'metadata';
+        video.preload = 'auto';
         video.muted = true;
         video.playsInline = true;
+        video.setAttribute('playsinline', '');
         const objectUrl = URL.createObjectURL(file);
         video.src = objectUrl;
 
-        video.onloadedmetadata = () => {
+        video.onloadeddata = () => {
           const duration = video.duration;
           if (!duration || isNaN(duration) || duration === Infinity) {
             URL.revokeObjectURL(objectUrl);
@@ -1483,8 +1524,8 @@
             return;
           }
 
-          let targetWidth = video.videoWidth;
-          let targetHeight = video.videoHeight;
+          let targetWidth = video.videoWidth || 640;
+          let targetHeight = video.videoHeight || 360;
 
           if (targetWidth > VIDEO_UPLOAD_CONFIG.maxWidth || targetHeight > VIDEO_UPLOAD_CONFIG.maxHeight) {
             const ratio = Math.min(
@@ -1502,6 +1543,9 @@
           canvas.height = targetHeight;
           const ctx = canvas.getContext('2d');
 
+          // رسم الإطار الأول فوراً لتفادي الشاشة السوداء
+          ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+
           const canvasStream = canvas.captureStream(24);
           let combinedStream = canvasStream;
 
@@ -1515,7 +1559,6 @@
             }
           } catch (err) {}
 
-          // إعطاء الأولوية لـ MP4 ثم VP8 المتوافقة تماماً مع الهواتف
           const mimeTypes = [
             'video/mp4',
             'video/webm;codecs=vp8,opus',
@@ -1557,7 +1600,9 @@
             recorder.start(250);
             const drawFrame = () => {
               if (video.paused || video.ended) return;
-              ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+              if (video.readyState >= 2) {
+                ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+              }
               const percent = Math.min(99, Math.round((video.currentTime / duration) * 100));
               if (onProgress) onProgress(percent);
               requestAnimationFrame(drawFrame);
@@ -1572,7 +1617,7 @@
             }
           };
 
-          video.playbackRate = 1.5;
+          video.playbackRate = 1.0;
           video.play().catch(err => {
             URL.revokeObjectURL(objectUrl);
             reject(err);
@@ -1598,17 +1643,18 @@
 
       wrap.classList.remove('d-none');
       statsBox.classList.add('d-none');
-      progressBar.style.width = '5%';
-      percentText.innerText = '5%';
-      statusText.innerHTML = '<i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط وتجهيز الفيديو للهواتف...';
+      progressBar.style.width = '10%';
+      percentText.innerText = '10%';
+      statusText.innerHTML = '<i class="fa-solid fa-gear fa-spin me-1"></i>جاري تجهيز الفيديو...';
 
       const originalSize = file.size;
 
       try {
         let finalBlob = file;
-        // إذا كان الملف MP4 وصغير (أقل من 4 ميجا) نرفعه بصيغته الأصلية MP4 لضمان أعلى توافق
-        if (file.size > 4 * 1024 * 1024 && typeof MediaRecorder !== 'undefined') {
+        // إذا كان حجم الفيديو أقل من 6.8MB نحتفظ بالملف الأصلي MP4 لضمان وضوح 100% وسهولة التقديم والتأخير
+        if (file.size > 6.8 * 1024 * 1024 && typeof MediaRecorder !== 'undefined') {
           try {
+            statusText.innerHTML = '<i class="fa-solid fa-gear fa-spin me-1"></i>حجم الفيديو كبير، جاري ضغطه تلقائياً...';
             const compressed = await compressVideoInBrowser(file, (pct) => {
               const scaledPct = Math.round(pct * 0.8);
               progressBar.style.width = scaledPct + '%';
@@ -1618,7 +1664,7 @@
               finalBlob = compressed;
             }
           } catch (compErr) {
-            console.warn("Compression fallback to original MP4:", compErr);
+            console.warn("Compression fallback:", compErr);
           }
         }
 
@@ -1648,7 +1694,7 @@
           finalUrlOrBase64 = await storageRef.getDownloadURL();
         } else {
           if (finalBlob.size > 7 * 1024 * 1024) {
-            throw new Error('حجم الفيديو يتجاوز 7 ميجابايت (حد قاعدة البيانات المجانية).');
+            throw new Error('حجم الفيديو يتجاوز 7 ميجابايت (حد قاعدة البيانات المجانية). يرجى اختيار فيديو أصغر.');
           }
           const rawDataUrl = await new Promise((res, rej) => {
             const reader = new FileReader();
@@ -1656,7 +1702,6 @@
             reader.onerror = rej;
             reader.readAsDataURL(finalBlob);
           });
-          // تنظيف MIME type ليخلو من أي codecs غير مدعومة في المتصفح
           const safeMime = (finalBlob.type && finalBlob.type.includes('webm')) ? 'video/webm' : 'video/mp4';
           const base64Body = rawDataUrl.substring(rawDataUrl.indexOf(',') + 1);
           finalUrlOrBase64 = `data:${safeMime};base64,${base64Body}`;
@@ -1673,7 +1718,7 @@
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span><strong>الحجم الأصلي:</strong> <span class="text-danger">${formatBytes(originalSize)}</span></span>
             <span><strong>الحجم الجاهز:</strong> <span class="text-success fw-bold">${formatBytes(compressedSize)}</span></span>
-            ${savedPercent > 0 ? `<span class="badge bg-success">توفير ${savedPercent}%</span>` : '<span class="badge bg-primary">صيغة متوافقة</span>'}
+            ${savedPercent > 0 ? `<span class="badge bg-success">توفير ${savedPercent}%</span>` : '<span class="badge bg-primary">جودة أصلية مع تحكم كامل</span>'}
           </div>
         `;
       } catch (err) {
@@ -2024,17 +2069,19 @@
         const playableVideo = item.videoUrl ? getPlayableVideoUrl(item.videoUrl) : '';
         return `
           <div class="col-md-4 col-sm-6">
-            <div class="poster-card tilt-item">
+            <div class="poster-card ${playableVideo ? 'no-tilt' : 'tilt-item'}">
               <div>
+                <div class="poster-header-badges">
+                  <span class="badge bg-info text-dark fw-bold" style="font-size: 0.7rem;">${item.posterType || 'بوستر / إعلان'}</span>
+                  <span class="badge bg-danger fw-bold text-truncate" style="font-size: 0.68rem; max-width: 65%;">${item.category}</span>
+                </div>
                 <div class="poster-media-box">
-                  <span class="badge bg-info text-dark position-absolute top-0 end-0 m-2 fw-bold shadow-sm" style="z-index: 4; font-size: 0.7rem;">${item.posterType || 'بوستر / إعلان'}</span>
-                  <span class="badge bg-danger position-absolute top-0 start-0 m-2 fw-bold shadow-sm" style="z-index: 4; font-size: 0.68rem;">${item.category}</span>
                   ${item.imageUrl ? `<img src="${item.imageUrl}" alt="بوستر ${item.category}" onclick="openZoomImage('${item.imageUrl}')">` : ''}
-                  ${(!item.imageUrl && playableVideo) ? `<video src="${playableVideo}" controls playsinline preload="metadata"></video>` : ''}
+                  ${(!item.imageUrl && playableVideo) ? `<video src="${playableVideo}" controls playsinline preload="auto"></video>` : ''}
                 </div>
                 ${(item.imageUrl && playableVideo) ? `
                   <div class="p-2 bg-dark">
-                    <video src="${playableVideo}" controls playsinline preload="metadata" class="w-100 rounded" style="max-height: 200px;"></video>
+                    <video src="${playableVideo}" controls playsinline preload="auto" class="w-100 rounded" style="max-height: 220px;"></video>
                   </div>
                 ` : ''}
               </div>
@@ -2049,6 +2096,7 @@
         `;
       }).join('');
       applyVanillaTilt();
+      initAllVideoSeekFixes();
     }
 
     function renderAdminPostersList() {
@@ -2232,7 +2280,7 @@
         const playableMedia = item.mediaUrl && item.mediaType === 'video' ? getPlayableVideoUrl(item.mediaUrl) : item.mediaUrl;
         return `
           <div class="col-md-6">
-            <div class="p-3 bg-light border border-primary rounded-4 shadow-sm tilt-item">
+            <div class="p-3 bg-light border border-primary rounded-4 shadow-sm ${item.mediaType === 'video' ? 'no-tilt' : 'tilt-item'}">
               <div class="d-flex align-items-center gap-3 mb-2">
                 ${item.coverUrl ? `<img src="${item.coverUrl}" style="width:65px; height:65px; object-fit:cover; border-radius:12px;" class="cursor-pointer shadow-sm" onclick="openZoomImage('${item.coverUrl}')">` : '<i class="fa-solid fa-podcast text-primary fs-2"></i>'}
                 <div>
@@ -2240,7 +2288,7 @@
                   <span class="badge bg-primary mt-1" style="font-size: 0.65rem;">${item.category}</span>
                 </div>
               </div>
-              ${playableMedia && item.mediaType === 'video' ? `<video src="${playableMedia}" controls playsinline preload="metadata" class="w-100 rounded-3 mb-2" style="max-height: 250px; background:#000;"></video>` : ''}
+              ${playableMedia && item.mediaType === 'video' ? `<video src="${playableMedia}" controls playsinline preload="auto" class="w-100 rounded-3 mb-2" style="max-height: 250px; background:#000;"></video>` : ''}
               ${playableMedia && item.mediaType === 'audio' ? `<audio src="${playableMedia}" controls class="w-100"></audio>` : ''}
               <div class="text-muted small mt-2 d-flex justify-content-between">
                 <span>المقدم: ${item.author}</span>
@@ -2251,6 +2299,7 @@
         `;
       }).join('');
       applyVanillaTilt();
+      initAllVideoSeekFixes();
     }
 
     function renderAdminPodcastList() {
@@ -2307,13 +2356,13 @@
         const playableVideo = item.videoUrl ? getPlayableVideoUrl(item.videoUrl) : '';
         let mediaHtml = item.imageUrl
           ? `<img src="${item.imageUrl}" alt="${item.title}" onclick="openZoomImage('${item.imageUrl}')">`
-          : (playableVideo ? `<video src="${playableVideo}" controls playsinline preload="metadata" class="w-100" style="max-height: 360px;"></video>` : '');
+          : (playableVideo ? `<video src="${playableVideo}" controls playsinline preload="auto" class="w-100" style="max-height: 360px;"></video>` : '');
 
         return `
           <div class="news-card">
             <div class="card-media-wrapper">
               <span class="news-badge">${item.category || 'عاجل'}</span>
-              <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow" style="font-size: 0.72rem; z-index: 5;">${item.genre || 'خبر'}</span>
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow" style="font-size: 0.72rem; z-index: 7; pointer-events: none;">${item.genre || 'خبر'}</span>
               ${mediaHtml}
             </div>
             <div class="card-content">
@@ -2327,7 +2376,7 @@
           </div>
         `;
       }).join('');
-      applyVanillaTilt();
+      initAllVideoSeekFixes();
     }
 
     function renderAdminPendingNews() {
@@ -2438,7 +2487,7 @@
       topContainer.innerHTML = item.imageUrl ? `<div class="mb-3 text-center"><img src="${item.imageUrl}" class="img-fluid rounded-4 shadow-sm cursor-pointer" style="max-height: 400px; object-fit: contain;" onclick="openZoomImage('${item.imageUrl}')"></div>` : '';
 
       const playableVideo = item.videoUrl ? getPlayableVideoUrl(item.videoUrl) : '';
-      document.getElementById('modalVideoContainer').innerHTML = playableVideo ? `<video src="${playableVideo}" controls playsinline preload="metadata" class="w-100 rounded-4 shadow" style="max-height: 400px; background: #000;"></video>` : '';
+      document.getElementById('modalVideoContainer').innerHTML = playableVideo ? `<video src="${playableVideo}" controls playsinline preload="auto" class="w-100 rounded-4 shadow" style="max-height: 400px; background: #000;"></video>` : '';
       document.getElementById('modalAudioContainer').innerHTML = item.audioUrl ? `<div class="p-2 bg-light border rounded-3 mb-3"><label class="form-label small fw-bold text-primary mb-1"><i class="fa-solid fa-volume-high me-1"></i>المادة الصوتية:</label><audio src="${item.audioUrl}" controls class="w-100"></audio></div>` : '';
 
       let bodyHtml = item.body || '';
@@ -2460,6 +2509,7 @@
       document.getElementById('modalBody').innerHTML = bodyHtml;
       document.getElementById('modalExtraImagesContainer').innerHTML = extraImgsHtml;
 
+      initAllVideoSeekFixes();
       bootstrap.Modal.getOrCreateInstance(document.getElementById('fullNewsModal')).show();
     }
 
