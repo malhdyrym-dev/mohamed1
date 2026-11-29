@@ -8,115 +8,219 @@
   <!-- Bootstrap 5 RTL & FontAwesome -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Firebase Compat SDKs -->
+  <!-- Firebase Compat SDKs (Database + Optional Storage) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+  <!-- Vanilla-Tilt.js for 3D Interactive Cards -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
 
   <style>
     :root {
       --primary-orange: #b71c1c;
+      --primary-glow: rgba(183, 28, 28, 0.45);
       --primary-dark: #121624;
-      --card-bg: #ffffff;
-      --text-main: #222222;
-      --bg-light: #f4f6f9;
-      --header-bg: linear-gradient(180deg, var(--primary-dark) 0%, #1a2236 100%);
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(255, 255, 255, 0.55);
+      --text-main: #1e2230;
+      --bg-light: #eef2f7;
+      --header-bg: linear-gradient(135deg, var(--primary-dark) 0%, #1a2236 60%, #2a121b 100%);
       --title-color: #ffffff;
-      --subtitle-color: #f30b07;
-      --ticker-bg: #ffffff;
-      --ticker-text: #222222;
-      --btn-category-bg: #ffffff;
-      --btn-category-text: #555555;
+      --subtitle-color: #ff4d4d;
+      --ticker-bg: rgba(255, 255, 255, 0.85);
+      --ticker-text: #1e2230;
+      --btn-category-bg: rgba(255, 255, 255, 0.85);
+      --btn-category-text: #444444;
+      --shadow-3d: 0 15px 35px rgba(18, 22, 36, 0.12), 0 5px 15px rgba(0, 0, 0, 0.06);
+      --shadow-extruded: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.85);
+      --inner-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.7);
     }
 
     body.dark-mode {
-      --card-bg: #1e2538;
-      --text-main: #f0f0f0;
-      --bg-light: #0d111d;
+      --card-bg: rgba(26, 33, 52, 0.75);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f0f4f8;
+      --bg-light: #090d16;
+      --ticker-bg: rgba(20, 26, 42, 0.88);
+      --ticker-text: #ffffff;
+      --btn-category-bg: rgba(30, 38, 60, 0.85);
+      --btn-category-text: #e0e6ed;
+      --shadow-3d: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(183, 28, 28, 0.18);
+      --shadow-extruded: 6px 6px 16px rgba(4, 6, 12, 0.8), -4px -4px 12px rgba(40, 50, 78, 0.25);
+      --inner-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.12);
     }
 
     body.dark-mode .text-dark,
     body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode h5, body.dark-mode h6,
-    body.dark-mode span, body.dark-mode p, body.dark-mode label, body.dark-mode div {
-      color: #ffffff !important;
+    body.dark-mode span:not(.badge), body.dark-mode p, body.dark-mode label, body.dark-mode div:not(.badge) {
+      color: #f4f7fb !important;
     }
 
-    body.dark-mode .bg-light {
-      background-color: #161c2d !important;
+    body.dark-mode .bg-light,
+    body.dark-mode .bg-white {
+      background-color: rgba(22, 29, 46, 0.85) !important;
       color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
     }
 
     body.dark-mode .form-control, body.dark-mode .form-select {
-      background-color: #161c2d !important;
+      background-color: rgba(15, 20, 34, 0.9) !important;
       color: #ffffff !important;
-      border-color: #2e3856 !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
       font-family: 'Cairo', sans-serif;
       background-color: var(--bg-light);
       color: var(--text-main);
-      padding-bottom: 90px;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      padding-bottom: 100px;
+      transition: background-color 0.4s ease, color 0.4s ease;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+      perspective: 1200px;
+      position: relative;
     }
 
+    /* 3D Interactive Ambient Canvas Background */
+    #bg3dCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* 3D Glass Top Navbar */
     .top-navbar {
-      background-color: var(--primary-orange);
+      background: linear-gradient(90deg, var(--primary-orange), #8e1111);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: white;
-      padding: 10px 15px;
+      padding: 12px 18px;
       position: sticky;
       top: 0;
       z-index: 1020;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      box-shadow: 0 8px 25px rgba(183, 28, 28, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     }
 
+    .top-navbar a, .top-navbar i.cursor-pointer {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), text-shadow 0.25s ease;
+      display: inline-block;
+    }
+    .top-navbar a:hover, .top-navbar i.cursor-pointer:hover {
+      transform: translateY(-3px) scale(1.15);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+    }
+
+    /* 3D Hero Header */
     .hero-header {
       background: var(--header-bg);
       color: white;
-      padding: 25px 15px;
+      padding: 38px 18px 42px;
       text-align: center;
       border-bottom: 4px solid var(--primary-orange);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      transform-style: preserve-3d;
+    }
+
+    .hero-header::before {
+      content: '';
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      top: -120px;
+      right: -80px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatOrb 8s ease-in-out infinite alternate;
+    }
+
+    .hero-header::after {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, transparent 70%);
+      bottom: -100px;
+      left: -60px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatOrb 10s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-25px, 20px, 30px) scale(1.12); }
     }
 
     .project-title {
-      font-weight: 800;
-      font-size: 1.8rem;
-      margin-bottom: 6px;
+      font-weight: 900;
+      font-size: clamp(1.65rem, 3.5vw, 2.4rem);
+      margin-bottom: 10px;
       color: var(--title-color);
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 25px var(--primary-glow);
+      letter-spacing: -0.3px;
+      position: relative;
+      z-index: 2;
     }
 
     .project-subtitle {
-      font-size: 0.9rem;
+      font-size: 0.98rem;
       color: var(--subtitle-color);
-      font-weight: 600;
-      margin-bottom: 10px;
+      font-weight: 700;
+      margin-bottom: 6px;
       max-width: 750px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.5;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      padding: 6px 18px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: inline-block;
+      position: relative;
+      z-index: 2;
     }
 
+    /* 3D Glass News Ticker */
     .ticker-bar {
       background-color: var(--ticker-bg);
-      border-bottom: 1px solid #e0e0e0;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
       display: flex;
       align-items: center;
       overflow: hidden;
-      height: 44px;
+      height: 46px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
     }
     .ticker-title {
-      background-color: var(--primary-orange);
+      background: linear-gradient(135deg, var(--primary-orange), #d32f2f);
       color: white;
-      padding: 0 14px;
+      padding: 0 16px;
       height: 100%;
       display: flex;
       align-items: center;
-      font-weight: bold;
+      font-weight: 800;
       white-space: nowrap;
       z-index: 2;
       font-size: 0.85rem;
+      box-shadow: -4px 0 15px rgba(183, 28, 28, 0.35);
     }
     .ticker-container { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
     .ticker-content {
@@ -126,7 +230,10 @@
       animation: marquee 25s linear infinite;
       color: var(--ticker-text);
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+    }
+    .ticker-bar:hover .ticker-content {
+      animation-play-state: paused;
     }
 
     @keyframes marquee {
@@ -134,107 +241,262 @@
       100% { transform: translate3d(-100%, 0, 0); }
     }
 
-    .category-btn {
-      border-radius: 20px;
-      padding: 6px 16px;
+    /* 3D Extruded Buttons & Categories */
+    .btn-3d {
+      border-radius: 30px;
       font-weight: 700;
-      border: 1px solid #ddd;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transform: translateY(0);
+    }
+    .btn-3d:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-3d:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .category-btn {
+      border-radius: 25px;
+      padding: 8px 18px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
       background: var(--btn-category-bg);
+      backdrop-filter: blur(10px);
       color: var(--btn-category-text);
       white-space: nowrap;
       font-size: 0.85rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), var(--inner-highlight);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .category-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
     }
     .category-btn.active {
-      background-color: var(--primary-orange);
-      color: white;
-      border-color: var(--primary-orange);
+      background: linear-gradient(135deg, var(--primary-orange), #e53935);
+      color: white !important;
+      border-color: transparent;
+      box-shadow: 0 8px 20px var(--primary-glow), inset 0 1px 1px rgba(255,255,255,0.4);
+      transform: translateY(-2px);
+    }
+
+    /* 3D Glass Cards */
+    .glass-card-3d, .card, .news-card {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px !important;
+      border: 1px solid var(--card-border) !important;
+      box-shadow: var(--shadow-3d), var(--inner-highlight) !important;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      transform-style: preserve-3d;
     }
 
     .news-card {
-      background-color: var(--card-bg);
-      border-radius: 16px;
-      border: 1px solid rgba(0,0,0,0.08);
-      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
-      margin-bottom: 20px;
+      margin-bottom: 24px;
       overflow: hidden;
     }
+    .news-card:hover {
+      box-shadow: 0 22px 45px rgba(18, 22, 36, 0.18), 0 0 22px var(--primary-glow) !important;
+    }
+
     .card-media-wrapper {
       position: relative;
       width: 100%;
-      min-height: 200px;
-      max-height: 380px;
-      background-color: #111;
+      min-height: 210px;
+      max-height: 390px;
+      background: linear-gradient(145deg, #0d111a, #1b2234);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
     .card-media-wrapper img, .card-media-wrapper video {
       width: 100%;
-      max-height: 380px;
+      max-height: 390px;
       object-fit: contain;
       cursor: zoom-in;
+      transition: transform 0.5s ease;
+    }
+    .news-card:hover .card-media-wrapper img {
+      transform: scale(1.03);
     }
     .news-badge {
       position: absolute;
-      top: 10px;
-      right: 10px;
-      background-color: var(--primary-orange);
+      top: 12px;
+      right: 12px;
+      background: linear-gradient(135deg, var(--primary-orange), #d32f2f);
       color: white;
       font-size: 0.75rem;
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-weight: bold;
+      padding: 5px 14px;
+      border-radius: 12px;
+      font-weight: 800;
       z-index: 5;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transform: translateZ(20px);
     }
-    .card-content { padding: 14px; }
+    .card-content {
+      padding: 18px;
+      transform: translateZ(15px);
+    }
     .card-news-title {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 800;
       cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .card-news-title:hover {
+      opacity: 0.85;
     }
 
+    /* Rich Editor */
     .rich-editor {
       min-height: 120px;
       max-height: 300px;
       overflow-y: auto;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       color: #222222;
       border: 1px solid #ced4da;
-      border-radius: 8px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+    }
+    body.dark-mode .rich-editor {
+      background: rgba(15, 20, 34, 0.92);
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.18);
     }
 
+    /* 3D Drag & Drop Video Compression Zone */
+    .video-drop-zone {
+      border: 2px dashed var(--primary-orange);
+      border-radius: 18px;
+      padding: 24px 16px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(183, 28, 28, 0.04), rgba(255, 255, 255, 0.5));
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    body.dark-mode .video-drop-zone {
+      background: linear-gradient(145deg, rgba(183, 28, 28, 0.12), rgba(18, 24, 40, 0.6));
+    }
+    .video-drop-zone.drag-over {
+      background: rgba(183, 28, 28, 0.14);
+      border-color: #ff4d4d;
+      transform: scale(1.01);
+      box-shadow: 0 0 25px var(--primary-glow);
+    }
+    .compression-stats-box {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    /* 3D Floating Bottom Navigation */
     .bottom-nav {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background-color: #ffffff;
-      box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18), var(--inner-highlight);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0;
+      padding: 10px 6px;
       z-index: 1000;
     }
     body.dark-mode .bottom-nav {
-      background-color: #121624 !important;
+      background: rgba(18, 23, 38, 0.88) !important;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 15px rgba(183, 28, 28, 0.2);
     }
-    .nav-item-btn { text-align: center; color: #666; text-decoration: none; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
-    .nav-item-btn.active { color: var(--primary-orange); }
-    .nav-item-btn i { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+    .nav-item-btn {
+      text-align: center;
+      color: #666;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+      padding: 2px 6px;
+    }
+    .nav-item-btn:hover {
+      transform: translateY(-4px);
+    }
+    .nav-item-btn.active {
+      color: var(--primary-orange);
+    }
+    .nav-item-btn i {
+      font-size: 1.15rem;
+      display: block;
+      margin-bottom: 3px;
+    }
     .cursor-pointer { cursor: pointer; }
+
+    /* 3D Team & Library Cards */
+    .tilt-item {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+    }
+    .tilt-item:hover {
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.14) !important;
+    }
 
     .about-footer-section {
       background: var(--card-bg);
+      backdrop-filter: blur(16px);
       border-top: 4px solid var(--primary-orange);
-      border-radius: 16px 16px 0 0;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
-      padding: 30px 20px;
+      border-radius: 24px;
+      box-shadow: var(--shadow-3d), var(--inner-highlight);
+      padding: 32px 22px;
       margin-top: 40px;
     }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(183, 28, 28, 0.45); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary-orange); }
   </style>
 </head>
 <body>
 
+  <!-- 3D Interactive Particle & Depth Canvas -->
+  <canvas id="bg3dCanvas"></canvas>
+
   <script>
+    // =========================================================================
+    // إعدادات التخزين السحابي للفيديوهات المضغوطة (جاهزة للتفعيل الفوري)
+    // =========================================================================
+    const VIDEO_UPLOAD_CONFIG = {
+      // الخيارات المتاحة:
+      // 'base64'           -> الحفظ المباشر داخل قاعدة البيانات الحالية (يعمل فوراً بدون مفاتيح إضافية)
+      // 'firebase_storage' -> الرفع إلى Firebase Storage والحصول على رابط مباشر
+      // 'cloudinary'       -> الرفع إلى Cloudinary والحصول على رابط CDN سريع
+      provider: 'base64',
+
+      // إعدادات Cloudinary (في حال اختيار 'cloudinary'):
+      cloudinaryCloudName: 'YOUR_CLOUD_NAME',
+      cloudinaryUploadPreset: 'YOUR_UNSIGNED_UPLOAD_PRESET',
+
+      // إعدادات ضغط الفيديو داخل المتصفح:
+      maxWidth: 854,          // أقصى عرض للفيديو (480p عريض) لتقليل الحجم مع الحفاظ على الوضوح
+      maxHeight: 480,         // أقصى ارتفاع للفيديو
+      videoBitsPerSecond: 750000 // معدل البت 750 Kbps (توازن مثالي بين الجودة وصغر الحجم)
+    };
+
     const firebaseConfig = {
       apiKey: "AIzaSyA5Z2UnbSxw_KJIqPpWx34Vj3qOntYE4Xg",
       authDomain: "crisis-management-c4160.firebaseapp.com",
@@ -250,13 +512,14 @@
       firebase.initializeApp(firebaseConfig);
     }
     const db = firebase.database();
+    const storage = firebase.storage ? firebase.storage() : null;
   </script>
 
   <!-- Top Bar -->
   <div class="top-navbar d-flex justify-content-between align-items-center">
     <div class="d-flex align-items-center gap-2">
       <i class="fa-solid fa-shield-halved fs-5 text-white"></i>
-      <div class="bg-white px-2 py-1 rounded fw-bold text-dark d-flex align-items-center small">
+      <div class="bg-white px-3 py-1 rounded-pill fw-bold text-dark d-flex align-items-center small shadow-sm">
         <i class="fa-solid fa-bolt text-danger me-1"></i> إدارة الأزمات
       </div>
     </div>
@@ -274,7 +537,8 @@
   <div class="hero-header">
     <h1 class="project-title" id="displayHeaderTitle">منصة الصحافة وإدارة الأزمات</h1>
     <div class="project-subtitle" id="displayHeaderSubtitle">
-منصة استقبال و عرض تكاليف مادة الصحافة و ادارة الازمات     </div>
+      منصة استقبال و عرض تكاليف مادة الصحافة و ادارة الازمات
+    </div>
   </div>
 
   <!-- News Ticker -->
@@ -290,10 +554,10 @@
   <!-- Action Controls -->
   <div class="container my-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
     <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="toggleDarkMode()">
+      <button class="btn btn-sm btn-outline-secondary btn-3d px-3 bg-white" onclick="toggleDarkMode()">
         <i class="fa-solid fa-moon me-1"></i> المظهر
       </button>
-      <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm" onclick="openUnifiedLoginModal()">
+      <button class="btn btn-sm btn-primary btn-3d px-3" onclick="openUnifiedLoginModal()">
         <i class="fa-solid fa-right-to-bracket me-1"></i> تسجيل الدخول
       </button>
     </div>
@@ -301,29 +565,29 @@
 
   <!-- Logged in Member Welcome Banner -->
   <div class="container mb-2 d-none" id="memberLoggedInBanner">
-    <div class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 m-0 rounded-4 shadow-sm">
+    <div class="alert alert-success glass-card-3d d-flex justify-content-between align-items-center py-2 px-3 m-0">
       <div class="d-flex align-items-center gap-2">
         <i class="fa-solid fa-circle-check fs-5 text-success"></i>
         <div>
           <span class="fw-bold small">مرحباً بك: <span id="loggedInMemberName" class="text-primary">---</span> (<span id="loggedInRoleBadge" class="badge bg-primary">---</span>)</span>
         </div>
       </div>
-      <button class="btn btn-sm btn-outline-danger py-0 px-2 small rounded-pill" onclick="logoutMember()">تسجيل الخروج</button>
+      <button class="btn btn-sm btn-outline-danger py-0 px-3 small rounded-pill fw-bold" onclick="logoutMember()">تسجيل الخروج</button>
     </div>
   </div>
 
   <!-- Dynamic Categories -->
   <div class="container mb-3">
-    <div class="d-flex gap-2 overflow-auto py-1" id="categoryContainer"></div>
+    <div class="d-flex gap-2 overflow-auto py-2 px-1" id="categoryContainer"></div>
   </div>
 
   <div class="container">
 
     <!-- Admin Panel -->
-    <div id="adminPanel" class="card p-3 mb-4 d-none border-primary shadow-lg rounded-4">
+    <div id="adminPanel" class="card glass-card-3d p-3 mb-4 d-none border-primary">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="text-primary fw-bold m-0"><i class="fa-solid fa-sliders me-1"></i>لوحة التحكم والإدارة</h6>
-        <button class="btn btn-sm btn-outline-danger" onclick="logoutAdmin()">إغلاق اللوحة</button>
+        <button class="btn btn-sm btn-outline-danger btn-3d px-3" onclick="logoutAdmin()">إغلاق اللوحة</button>
       </div>
 
       <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto small" id="adminTabsList">
@@ -384,38 +648,55 @@
               <div id="newsBodyEditor" class="rich-editor" contenteditable="true" placeholder="اكتب تفاصيل الخبر..."></div>
             </div>
 
-            <div class="col-md-3 mt-2">
+            <div class="col-md-4 mt-2">
               <label class="form-label small fw-bold text-danger"><i class="fa-solid fa-file-pdf me-1"></i>ملف PDF:</label>
               <input type="file" class="form-control form-control-sm" accept="application/pdf" onchange="convertFileToBase64(this, 'newsPdfUrl', 15)">
               <input type="hidden" id="newsPdfUrl">
             </div>
-            <div class="col-md-3 mt-2">
+            <div class="col-md-4 mt-2">
               <label class="form-label small fw-bold"><i class="fa-solid fa-image me-1"></i>صورة رئيسية:</label>
               <input type="file" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'newsImageUrl')">
               <input type="hidden" id="newsImageUrl">
             </div>
-            <div class="col-md-3 mt-2">
-              <label class="form-label small fw-bold text-success"><i class="fa-solid fa-video me-1"></i>فيديو من الهاتف:</label>
-              <input type="file" class="form-control form-control-sm" accept="video/*" onchange="convertFileToBase64(this, 'newsVideoUrl', 50)">
-              <input type="hidden" id="newsVideoUrl">
-            </div>
-            <div class="col-md-3 mt-2">
+            <div class="col-md-4 mt-2">
               <label class="form-label small fw-bold text-warning"><i class="fa-solid fa-microphone me-1"></i>صوت من الهاتف:</label>
               <input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'newsAudioUrl', 30)">
               <input type="hidden" id="newsAudioUrl">
             </div>
 
+            <!-- Smart Video Drag & Drop + Client-Side Compression (Admin) -->
+            <div class="col-12 mt-3">
+              <label class="form-label small fw-bold text-success"><i class="fa-solid fa-video me-1"></i>فيديو (ضغط تلقائي ذكي داخل المتصفح قبل الرفع):</label>
+              <div class="video-drop-zone" id="adminVideoDropZone" onclick="document.getElementById('adminVideoFileInput').click()">
+                <i class="fa-solid fa-cloud-arrow-up fs-2 text-success mb-2"></i>
+                <div class="fw-bold small">اسحب الفيديو وأفلته هنا، أو اضغط لاختيار فيديو من جهازك</div>
+                <div class="text-muted" style="font-size: 0.75rem;">سيتم ضغط الفيديو تلقائياً لتقليل الحجم وتسريع الرفع مع الحفاظ على الجودة</div>
+                <input type="file" id="adminVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'newsVideoUrl', 'adminVideoProgressWrap')">
+              </div>
+              <input type="hidden" id="newsVideoUrl">
+              <div id="adminVideoProgressWrap" class="d-none mt-2">
+                <div class="d-flex justify-content-between small fw-bold mb-1">
+                  <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو...</span>
+                  <span class="video-percent-text">0%</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 10px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated bg-success video-progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="compression-stats-box d-none video-stats-text"></div>
+              </div>
+            </div>
+
             <div class="col-12 mt-3 p-3 bg-light border rounded-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <label class="form-label fw-bold text-primary m-0"><i class="fa-solid fa-images me-1"></i>صور إضافية مع نصوص تعريفية:</label>
-                <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="addExtraImageRow()"><i class="fa-solid fa-plus me-1"></i>إضافة صورة</button>
+                <button type="button" class="btn btn-sm btn-outline-primary btn-3d fw-bold" onclick="addExtraImageRow()"><i class="fa-solid fa-plus me-1"></i>إضافة صورة</button>
               </div>
               <div id="adminExtraImagesContainer"></div>
             </div>
           </div>
           <div class="d-flex gap-2 mt-3">
-            <button type="submit" class="btn btn-sm btn-primary fw-bold" id="newsSubmitBtn">نشر المحتوى</button>
-            <button type="button" class="btn btn-sm btn-secondary fw-bold d-none" id="cancelNewsEditBtn" onclick="resetNewsForm()">إلغاء التعديل</button>
+            <button type="submit" class="btn btn-sm btn-primary btn-3d fw-bold px-4" id="newsSubmitBtn">نشر المحتوى</button>
+            <button type="button" class="btn btn-sm btn-secondary btn-3d fw-bold d-none" id="cancelNewsEditBtn" onclick="resetNewsForm()">إلغاء التعديل</button>
           </div>
         </form>
       </div>
@@ -458,7 +739,7 @@
               <input type="text" id="uiHeaderMainTitle" class="form-control form-control-sm" value="منصة الصحافة وإدارة الأزمات">
             </div>
           </div>
-          <button type="submit" class="btn btn-sm btn-danger fw-bold mt-3">تطبيق وحفظ إعدادات الواجهة والألوان</button>
+          <button type="submit" class="btn btn-sm btn-danger btn-3d fw-bold mt-3">تطبيق وحفظ إعدادات الواجهة والألوان</button>
         </form>
       </div>
 
@@ -487,17 +768,27 @@
             </div>
             <div class="col-md-6 mt-2">
               <label class="form-label small fw-bold text-success">مقطع صوتي أو فيديو من الهاتف:</label>
-              <input type="file" class="form-control form-control-sm" accept="audio/*,video/*" onchange="convertFileToBase64(this, 'podMediaUrl', 50)">
+              <input type="file" class="form-control form-control-sm" accept="audio/*,video/*" onchange="handlePodcastMediaInput(this, 'podMediaUrl', 'podVideoProgressWrap')">
               <input type="hidden" id="podMediaUrl">
               <select id="podMediaType" class="form-select form-select-sm mt-1">
                 <option value="audio">صوت (Audio)</option>
                 <option value="video">فيديو (Video)</option>
               </select>
+              <div id="podVideoProgressWrap" class="d-none mt-2">
+                <div class="d-flex justify-content-between small fw-bold mb-1">
+                  <span class="video-status-text text-primary">جاري الضغط...</span>
+                  <span class="video-percent-text">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary video-progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="compression-stats-box d-none video-stats-text"></div>
+              </div>
             </div>
           </div>
           <div class="d-flex gap-2 mt-3">
-            <button type="submit" id="podSubmitBtn" class="btn btn-sm btn-primary fw-bold">نشر حلقة البودكاست</button>
-            <button type="button" id="podCancelBtn" class="btn btn-sm btn-secondary fw-bold d-none" onclick="resetPodcastForm()">إلغاء</button>
+            <button type="submit" id="podSubmitBtn" class="btn btn-sm btn-primary btn-3d fw-bold">نشر حلقة البودكاست</button>
+            <button type="button" id="podCancelBtn" class="btn btn-sm btn-secondary btn-3d fw-bold d-none" onclick="resetPodcastForm()">إلغاء</button>
           </div>
         </form>
         <div id="adminPodcastList" class="p-2 bg-white rounded border"></div>
@@ -510,7 +801,7 @@
           <input type="hidden" id="editingCategoryKey" value="">
           <div class="col-md-8 col-7"><input type="text" id="newCategoryInput" class="form-control form-control-sm" placeholder="اسم القسم..." required></div>
           <div class="col-md-4 col-5">
-            <button type="submit" class="btn btn-sm btn-success fw-bold w-100" id="categorySubmitBtn">إضافة قسم</button>
+            <button type="submit" class="btn btn-sm btn-success btn-3d fw-bold w-100" id="categorySubmitBtn">إضافة قسم</button>
           </div>
         </form>
         <div id="adminCategoriesList" class="p-2 bg-white rounded border"></div>
@@ -523,7 +814,7 @@
           <div class="row g-2">
             <div class="col-md-5"><input type="text" id="libPdfTitle" class="form-control form-control-sm" placeholder="عنوان التكليف..." required></div>
             <div class="col-md-4"><input type="file" id="libPdfFileInput" class="form-control form-control-sm" accept="application/pdf" required onchange="convertFileToBase64(this, 'libPdfBase64', 30)"><input type="hidden" id="libPdfBase64"></div>
-            <div class="col-md-3"><button type="submit" class="btn btn-sm btn-danger fw-bold w-100">رفع للمكتبة</button></div>
+            <div class="col-md-3"><button type="submit" class="btn btn-sm btn-danger btn-3d fw-bold w-100">رفع للمكتبة</button></div>
           </div>
         </form>
         <div id="adminPdfLibraryList" class="p-2 bg-white rounded border"></div>
@@ -554,8 +845,8 @@
             </div>
           </div>
           <div class="d-flex gap-2 mt-3">
-            <button type="submit" id="saveMemberBtn" class="btn btn-sm btn-success fw-bold">حفظ العضو</button>
-            <button type="button" id="cancelMemberEditBtn" class="btn btn-sm btn-secondary fw-bold d-none" onclick="resetMemberForm()">إلغاء</button>
+            <button type="submit" id="saveMemberBtn" class="btn btn-sm btn-success btn-3d fw-bold">حفظ العضو</button>
+            <button type="button" id="cancelMemberEditBtn" class="btn btn-sm btn-secondary btn-3d fw-bold d-none" onclick="resetMemberForm()">إلغاء</button>
           </div>
         </form>
         <div id="adminTeamMemberList" class="p-2 bg-white rounded border"></div>
@@ -571,7 +862,7 @@
             <div class="col-md-6"><label class="form-label small fw-bold">كلمة المرور:</label><input type="text" id="profAccountPass" class="form-control form-control-sm" required></div>
             <div class="col-md-6"><label class="form-label small fw-bold">كود التحقق (ID):</label><input type="text" id="profAccountSecretId" class="form-control form-control-sm border-danger" required></div>
           </div>
-          <button type="submit" class="btn btn-sm btn-warning text-dark fw-bold mt-3">حفظ أكونت أستاذ المادة</button>
+          <button type="submit" class="btn btn-sm btn-warning btn-3d text-dark fw-bold mt-3">حفظ أكونت أستاذ المادة</button>
         </form>
       </div>
 
@@ -585,7 +876,7 @@
             <div class="col-md-6"><label class="form-label small fw-bold">كلمة المرور:</label><input type="text" id="devAccountPass" class="form-control form-control-sm" required></div>
             <div class="col-md-6"><label class="form-label small fw-bold">كود المطور (ID):</label><input type="text" id="devAccountSecretId" class="form-control form-control-sm border-info" required></div>
           </div>
-          <button type="submit" class="btn btn-sm btn-info text-white fw-bold mt-3">حفظ أكونت المطور</button>
+          <button type="submit" class="btn btn-sm btn-info btn-3d text-white fw-bold mt-3">حفظ أكونت المطور</button>
         </form>
       </div>
 
@@ -602,7 +893,7 @@
             <div class="col-md-6"><label class="form-label small fw-bold">شعار الجامعة:</label><input type="file" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'inputUniLogo')"><input type="hidden" id="inputUniLogo"></div>
             <div class="col-md-6"><label class="form-label small fw-bold">شعار الكلية:</label><input type="file" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'inputCollLogo')"><input type="hidden" id="inputCollLogo"></div>
           </div>
-          <button type="submit" class="btn btn-sm btn-secondary fw-bold mt-3">حفظ بيانات المنصة</button>
+          <button type="submit" class="btn btn-sm btn-secondary btn-3d fw-bold mt-3">حفظ بيانات المنصة</button>
         </form>
       </div>
 
@@ -617,9 +908,9 @@
     </div>
 
     <!-- Reporter Submission Section -->
-    <div id="reporterSection" class="card p-3 my-4 border-warning shadow-sm rounded-4">
-      <div class="text-center mb-2">
-        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill small mb-1">تقديم التكاليف / تغطية الأزمة</span>
+    <div id="reporterSection" class="card glass-card-3d p-4 my-4 border-warning">
+      <div class="text-center mb-3">
+        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill small mb-2 shadow-sm">تقديم التكاليف / تغطية الأزمة</span>
         <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-paper-plane text-warning me-1"></i>إرسال تقرير أو ملف (أعضاء غير مسجلين / زوار)</h5>
       </div>
 
@@ -654,19 +945,40 @@
             <label class="form-label small fw-bold">نص التقرير:</label>
             <div id="reporterNewsBodyEditor" class="rich-editor" contenteditable="true"></div>
           </div>
-          <div class="col-md-3 mt-3"><label class="form-label small fw-bold text-danger">PDF:</label><input type="file" class="form-control form-control-sm" accept="application/pdf" onchange="convertFileToBase64(this, 'reporterNewsPdfUrl', 15)"><input type="hidden" id="reporterNewsPdfUrl"></div>
-          <div class="col-md-3 mt-3"><label class="form-label small fw-bold">صورة:</label><input type="file" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'reporterNewsImgUrl')"><input type="hidden" id="reporterNewsImgUrl"></div>
-          <div class="col-md-3 mt-3"><label class="form-label small fw-bold text-success">فيديو:</label><input type="file" class="form-control form-control-sm" accept="video/*" onchange="convertFileToBase64(this, 'reporterNewsVideoUrl', 50)"><input type="hidden" id="reporterNewsVideoUrl"></div>
-          <div class="col-md-3 mt-3"><label class="form-label small fw-bold text-warning">صوت:</label><input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'reporterNewsAudioUrl', 30)"><input type="hidden" id="reporterNewsAudioUrl"></div>
+          <div class="col-md-4 mt-3"><label class="form-label small fw-bold text-danger">PDF:</label><input type="file" class="form-control form-control-sm" accept="application/pdf" onchange="convertFileToBase64(this, 'reporterNewsPdfUrl', 15)"><input type="hidden" id="reporterNewsPdfUrl"></div>
+          <div class="col-md-4 mt-3"><label class="form-label small fw-bold">صورة:</label><input type="file" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'reporterNewsImgUrl')"><input type="hidden" id="reporterNewsImgUrl"></div>
+          <div class="col-md-4 mt-3"><label class="form-label small fw-bold text-warning">صوت:</label><input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'reporterNewsAudioUrl', 30)"><input type="hidden" id="reporterNewsAudioUrl"></div>
+
+          <!-- Smart Video Drag & Drop + Client-Side Compression (Reporter) -->
+          <div class="col-12 mt-3">
+            <label class="form-label small fw-bold text-success"><i class="fa-solid fa-film me-1"></i>رفع فيديو التغطية (ضغط تلقائي فائق السرعة):</label>
+            <div class="video-drop-zone" id="reporterVideoDropZone" onclick="document.getElementById('reporterVideoFileInput').click()">
+              <i class="fa-solid fa-video fs-2 text-success mb-2"></i>
+              <div class="fw-bold small">اسحب الفيديو وأفلته هنا، أو اضغط للاختيار</div>
+              <div class="text-muted" style="font-size: 0.75rem;">يدعم MP4, MOV, WebM — يتم ضغط الفيديو في المتصفح تلقائياً قبل الإرسال</div>
+              <input type="file" id="reporterVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'reporterNewsVideoUrl', 'reporterVideoProgressWrap')">
+            </div>
+            <input type="hidden" id="reporterNewsVideoUrl">
+            <div id="reporterVideoProgressWrap" class="d-none mt-2">
+              <div class="d-flex justify-content-between small fw-bold mb-1">
+                <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو...</span>
+                <span class="video-percent-text">0%</span>
+              </div>
+              <div class="progress" style="height: 10px; border-radius: 10px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-success video-progress-bar" style="width: 0%"></div>
+              </div>
+              <div class="compression-stats-box d-none video-stats-text"></div>
+            </div>
+          </div>
         </div>
-        <button type="submit" class="btn btn-sm btn-warning text-dark fw-bold mt-3 w-100">إرسال التقرير للمراجعة والنشر</button>
+        <button type="submit" class="btn btn-sm btn-warning btn-3d text-dark fw-bold mt-4 py-2 w-100">إرسال التقرير للمراجعة والنشر</button>
       </form>
     </div>
 
     <!-- PDF Assignments Library Section -->
-    <div id="pdfLibrarySection" class="card p-3 my-4 border-danger shadow-sm rounded-4">
+    <div id="pdfLibrarySection" class="card glass-card-3d p-4 my-4 border-danger">
       <div class="text-center mb-3">
-        <span class="badge bg-danger text-white px-3 py-1 rounded-pill small mb-1">المكتبة الأكاديمية</span>
+        <span class="badge bg-danger text-white px-3 py-1 rounded-pill small mb-2 shadow-sm">المكتبة الأكاديمية</span>
         <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-book-bookmark text-danger me-1"></i>مكتبة التكاليف (ملفات PDF)</h5>
       </div>
       <div id="publicPdfLibraryContainer" class="row g-3">
@@ -675,9 +987,9 @@
     </div>
 
     <!-- Podcast Section -->
-    <div id="podcastSection" class="card p-3 my-4 border-primary shadow-sm rounded-4 bg-white">
+    <div id="podcastSection" class="card glass-card-3d p-4 my-4 border-primary">
       <div class="text-center mb-3">
-        <span class="badge bg-primary text-white px-3 py-1 rounded-pill small mb-1">الركن الصوتي والمرئي</span>
+        <span class="badge bg-primary text-white px-3 py-1 rounded-pill small mb-2 shadow-sm">الركن الصوتي والمرئي</span>
         <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-podcast text-primary me-1"></i>بودكاست الصحافة والأزمات</h5>
       </div>
       <div id="publicPodcastContainer" class="row g-3">
@@ -690,13 +1002,13 @@
       <div class="text-center mb-3">
         <h5 class="fw-bold text-dark"><i class="fa-solid fa-users me-2 text-primary"></i>فريق عمل الصحافة وإدارة الأزمات</h5>
       </div>
-      <div class="mb-4"><h6 class="fw-bold border-bottom pb-1 text-primary">أستاذ المادة / المشرفون</h6><div class="row g-2 mt-1" id="supervisorsGrid"></div></div>
-      <div class="mb-4"><h6 class="fw-bold border-bottom pb-1 text-success">الأدمن </h6><div class="row g-2 mt-1" id="adminGrid"></div></div>
-      <div class="mb-4"><h6 class="fw-bold border-bottom pb-1 text-danger">المراسلون</h6><div class="row g-2 mt-1" id="editorsGrid"></div></div>
+      <div class="mb-4"><h6 class="fw-bold border-bottom pb-1 text-primary">أستاذ المادة / المشرفون</h6><div class="row g-3 mt-1" id="supervisorsGrid"></div></div>
+      <div class="mb-4"><h6 class="fw-bold border-bottom pb-1 text-success">الأدمن </h6><div class="row g-3 mt-1" id="adminGrid"></div></div>
+      <div class="mb-4"><h6 class="fw-bold border-bottom pb-1 text-danger">المراسلون</h6><div class="row g-3 mt-1" id="editorsGrid"></div></div>
     </div>
 
     <!-- About / Platform Section -->
-    <div id="aboutSection" class="about-footer-section">
+    <div id="aboutSection" class="about-footer-section" data-tilt data-tilt-max="4" data-tilt-speed="600">
       <div class="text-center">
         <div class="d-flex justify-content-center align-items-center gap-3 mb-3" id="displayLogosContainer"></div>
         <h5 class="fw-bold text-primary mb-1" id="displayUniCollTitle">جامعة المنيا - كلية التربية النوعية</h5>
@@ -714,7 +1026,7 @@
   <!-- Full News Reader Modal -->
   <div class="modal fade" id="fullNewsModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-      <div class="modal-content rounded-4 border-0">
+      <div class="modal-content glass-card-3d border-0">
         <div class="modal-header border-0 pb-0">
           <div class="d-flex gap-2">
             <span class="badge bg-warning text-dark fw-bold px-3 py-1" id="modalCategory">القسم</span>
@@ -744,7 +1056,7 @@
   <!-- Unified Login Modal -->
   <div class="modal fade" id="unifiedLoginModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content rounded-4 border-0 p-3 shadow-lg">
+      <div class="modal-content glass-card-3d border-0 p-3">
         <div class="modal-header border-0 p-0 mb-3">
           <h6 class="modal-header-title fw-bold text-dark m-0">تسجيل الدخول</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -758,7 +1070,7 @@
           <input type="text" id="loginUsernameInput" class="form-control form-control-sm mb-2" placeholder="اسم المستخدم">
           <input type="password" id="loginPasswordInput" class="form-control form-control-sm mb-2" placeholder="كلمة المرور">
           <input type="password" id="loginSecretIdInput" class="form-control form-control-sm mb-3 border-danger" placeholder="كود التحقق / سري (ID)">
-          <button class="btn btn-sm btn-primary w-100 fw-bold" onclick="executeLogin()">دخول</button>
+          <button class="btn btn-sm btn-primary btn-3d w-100 fw-bold" onclick="executeLogin()">دخول</button>
         </div>
       </div>
     </div>
@@ -770,7 +1082,7 @@
       <div class="modal-content bg-transparent border-0">
         <div class="modal-body p-0 text-center position-relative">
           <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal"></button>
-          <img id="zoomedImageDisplay" src="" class="img-fluid rounded shadow" style="max-height: 85vh; object-fit: contain;">
+          <img id="zoomedImageDisplay" src="" class="img-fluid rounded-4 shadow-lg" style="max-height: 85vh; object-fit: contain;">
         </div>
       </div>
     </div>
@@ -803,7 +1115,414 @@
     let imageZoomModalInstance = null;
     let unifiedLoginModalInstance = null;
 
+    // =========================================================================
+    // 1. محرك الخلفية ثلاثية الأبعاد (Lightweight 3D Interactive Canvas)
+    // =========================================================================
+    function init3DBackground() {
+      const canvas = document.getElementById('bg3dCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      let mouse = { x: width / 2, y: height / 2 };
+
+      const isMobile = width < 768;
+      const particleCount = isMobile ? 28 : 55;
+      const particles = [];
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: (Math.random() - 0.5) * width * 1.5,
+          y: (Math.random() - 0.5) * height * 1.5,
+          z: Math.random() * 800 + 100,
+          vz: -(Math.random() * 0.8 + 0.3),
+          size: Math.random() * 3 + 1.5,
+          isAccent: Math.random() > 0.72
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        const isDark = document.body.classList.contains('dark-mode');
+        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-orange').trim() || '#b71c1c';
+
+        const cx = width / 2 + (mouse.x - width / 2) * 0.06;
+        const cy = height / 2 + (mouse.y - height / 2) * 0.06;
+        const fov = 450;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.z += p.vz;
+          if (p.z <= 20) {
+            p.z = 900;
+            p.x = (Math.random() - 0.5) * width * 1.5;
+            p.y = (Math.random() - 0.5) * height * 1.5;
+          }
+
+          const scale = fov / p.z;
+          const x2d = cx + p.x * scale;
+          const y2d = cy + p.y * scale;
+          const radius = Math.max(0.5, p.size * scale);
+          const alpha = Math.min(0.75, (900 - p.z) / 800);
+
+          ctx.beginPath();
+          ctx.arc(x2d, y2d, radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.isAccent
+            ? primaryColor
+            : (isDark ? `rgba(148, 163, 184, ${alpha * 0.45})` : `rgba(100, 116, 139, ${alpha * 0.35})`);
+          ctx.fill();
+
+          // Connect nearby 3D nodes on desktop for depth mesh
+          if (!isMobile) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const p2 = particles[j];
+              const dx = p.x - p2.x;
+              const dy = p.y - p2.y;
+              const dz = p.z - p2.z;
+              const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+              if (dist < 180) {
+                const scale2 = fov / p2.z;
+                const x2d2 = cx + p2.x * scale2;
+                const y2d2 = cy + p2.y * scale2;
+                ctx.beginPath();
+                ctx.moveTo(x2d, y2d);
+                ctx.lineTo(x2d2, y2d2);
+                ctx.strokeStyle = isDark
+                  ? `rgba(255, 255, 255, ${(1 - dist / 180) * 0.08})`
+                  : `rgba(18, 22, 36, ${(1 - dist / 180) * 0.07})`;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    function applyVanillaTilt() {
+      if (typeof VanillaTilt !== 'undefined') {
+        const elements = document.querySelectorAll('.news-card, .tilt-item');
+        elements.forEach(el => {
+          if (!el.vanillaTilt) {
+            VanillaTilt.init(el, {
+              max: 5,
+              speed: 450,
+              glare: true,
+              'max-glare': 0.14,
+              scale: 1.01
+            });
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. محرك ضغط الفيديوهات داخل المتصفح (HTML5 Video + Canvas + MediaRecorder)
+    // =========================================================================
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function setupDragAndDropZones() {
+      const zones = [
+        { zoneId: 'adminVideoDropZone', inputId: 'adminVideoFileInput', targetId: 'newsVideoUrl', progressId: 'adminVideoProgressWrap' },
+        { zoneId: 'reporterVideoDropZone', inputId: 'reporterVideoFileInput', targetId: 'reporterNewsVideoUrl', progressId: 'reporterVideoProgressWrap' }
+      ];
+
+      zones.forEach(cfg => {
+        const zone = document.getElementById(cfg.zoneId);
+        if (!zone) return;
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evName => {
+          zone.addEventListener(evName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }, false);
+        });
+
+        ['dragenter', 'dragover'].forEach(evName => {
+          zone.addEventListener(evName, () => zone.classList.add('drag-over'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(evName => {
+          zone.addEventListener(evName, () => zone.classList.remove('drag-over'), false);
+        });
+
+        zone.addEventListener('drop', (e) => {
+          const files = e.dataTransfer.files;
+          if (files && files.length > 0 && files[0].type.startsWith('video/')) {
+            processAndUploadVideo(files[0], cfg.targetId, cfg.progressId);
+          } else {
+            alert("يرجى إفلات ملف فيديو صالح (MP4 / WebM / MOV).");
+          }
+        }, false);
+      });
+    }
+
+    function handleSmartVideoInput(fileInput, targetInputId, progressWrapId) {
+      const file = fileInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('video/')) {
+        alert("يرجى اختيار ملف فيديو صالح.");
+        fileInput.value = "";
+        return;
+      }
+      processAndUploadVideo(file, targetInputId, progressWrapId);
+    }
+
+    function handlePodcastMediaInput(fileInput, targetInputId, progressWrapId) {
+      const file = fileInput.files[0];
+      if (!file) return;
+      if (file.type.startsWith('video/')) {
+        document.getElementById('podMediaType').value = 'video';
+        processAndUploadVideo(file, targetInputId, progressWrapId);
+      } else {
+        document.getElementById('podMediaType').value = 'audio';
+        convertFileToBase64(fileInput, targetInputId, 30);
+      }
+    }
+
+    async function compressVideoInBrowser(file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        const objectUrl = URL.createObjectURL(file);
+        video.src = objectUrl;
+
+        video.onloadedmetadata = () => {
+          const duration = video.duration;
+          if (!duration || isNaN(duration) || duration === Infinity) {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("تعذر قراءة مدة الفيديو"));
+            return;
+          }
+
+          let targetWidth = video.videoWidth;
+          let targetHeight = video.videoHeight;
+
+          if (targetWidth > VIDEO_UPLOAD_CONFIG.maxWidth || targetHeight > VIDEO_UPLOAD_CONFIG.maxHeight) {
+            const ratio = Math.min(
+              VIDEO_UPLOAD_CONFIG.maxWidth / targetWidth,
+              VIDEO_UPLOAD_CONFIG.maxHeight / targetHeight
+            );
+            targetWidth = Math.round(targetWidth * ratio);
+            targetHeight = Math.round(targetHeight * ratio);
+          }
+          // Ensure even dimensions for video encoders
+          targetWidth = targetWidth % 2 === 0 ? targetWidth : targetWidth - 1;
+          targetHeight = targetHeight % 2 === 0 ? targetHeight : targetHeight - 1;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          const ctx = canvas.getContext('2d');
+
+          const canvasStream = canvas.captureStream(24);
+          let combinedStream = canvasStream;
+
+          // Capture audio track if supported
+          try {
+            const videoStream = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
+            if (videoStream && videoStream.getAudioTracks().length > 0) {
+              combinedStream = new MediaStream([
+                ...canvasStream.getVideoTracks(),
+                ...videoStream.getAudioTracks()
+              ]);
+            }
+          } catch (err) {
+            // Fallback to video-only stream if audio capture is restricted
+          }
+
+          const mimeTypes = [
+            'video/webm;codecs=vp9,opus',
+            'video/webm;codecs=vp8,opus',
+            'video/webm',
+            'video/mp4'
+          ];
+          const selectedMime = mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) || '';
+
+          let recorder;
+          try {
+            recorder = new MediaRecorder(combinedStream, {
+              mimeType: selectedMime || undefined,
+              videoBitsPerSecond: VIDEO_UPLOAD_CONFIG.videoBitsPerSecond
+            });
+          } catch (e) {
+            URL.revokeObjectURL(objectUrl);
+            reject(e);
+            return;
+          }
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          recorder.onstop = () => {
+            URL.revokeObjectURL(objectUrl);
+            const compressedBlob = new Blob(chunks, { type: selectedMime || 'video/webm' });
+            resolve(compressedBlob);
+          };
+
+          recorder.onerror = (err) => {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          };
+
+          video.onplay = () => {
+            recorder.start(250);
+            const drawFrame = () => {
+              if (video.paused || video.ended) return;
+              ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+              const percent = Math.min(99, Math.round((video.currentTime / duration) * 100));
+              if (onProgress) onProgress(percent);
+              requestAnimationFrame(drawFrame);
+            };
+            drawFrame();
+          };
+
+          video.onended = () => {
+            if (onProgress) onProgress(100);
+            if (recorder.state !== 'inactive') {
+              recorder.stop();
+            }
+          };
+
+          // Speed up playback slightly if supported for faster compression
+          video.playbackRate = 1.5;
+          video.play().catch(err => {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          });
+        };
+
+        video.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("خطأ في تحميل ملف الفيديو"));
+        };
+      });
+    }
+
+    async function processAndUploadVideo(file, targetInputId, progressWrapId) {
+      const wrap = document.getElementById(progressWrapId);
+      const statusText = wrap.querySelector('.video-status-text');
+      const percentText = wrap.querySelector('.video-percent-text');
+      const progressBar = wrap.querySelector('.video-progress-bar');
+      const statsBox = wrap.querySelector('.video-stats-text');
+
+      wrap.classList.remove('d-none');
+      statsBox.classList.add('d-none');
+      progressBar.style.width = '5%';
+      percentText.innerText = '5%';
+      statusText.innerHTML = '<i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو في المتصفح...';
+
+      const originalSize = file.size;
+
+      try {
+        let finalBlob = file;
+        // Compress if larger than 1.5 MB
+        if (file.size > 1.5 * 1024 * 1024 && typeof MediaRecorder !== 'undefined') {
+          const compressed = await compressVideoInBrowser(file, (pct) => {
+            const scaledPct = Math.round(pct * 0.8); // 0% to 80% for compression
+            progressBar.style.width = scaledPct + '%';
+            percentText.innerText = scaledPct + '%';
+          });
+          if (compressed && compressed.size < originalSize) {
+            finalBlob = compressed;
+          }
+        }
+
+        const compressedSize = finalBlob.size;
+        const savedPercent = Math.max(0, Math.round(((originalSize - compressedSize) / originalSize) * 100));
+
+        statusText.innerHTML = '<i class="fa-solid fa-cloud-arrow-up fa-bounce me-1"></i>جاري تجهيز ورفع الفيديو المضغوط...';
+        progressBar.style.width = '88%';
+        percentText.innerText = '88%';
+
+        let finalUrlOrBase64 = '';
+
+        if (VIDEO_UPLOAD_CONFIG.provider === 'cloudinary' && VIDEO_UPLOAD_CONFIG.cloudinaryCloudName !== 'YOUR_CLOUD_NAME') {
+          const formData = new FormData();
+          formData.append('file', finalBlob, 'compressed_video.webm');
+          formData.append('upload_preset', VIDEO_UPLOAD_CONFIG.cloudinaryUploadPreset);
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${VIDEO_UPLOAD_CONFIG.cloudinaryCloudName}/video/upload`, {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+          if (!data.secure_url) throw new Error('فشل الرفع إلى Cloudinary');
+          finalUrlOrBase64 = data.secure_url;
+        } else if (VIDEO_UPLOAD_CONFIG.provider === 'firebase_storage' && storage) {
+          const storageRef = storage.ref(`videos/${Date.now()}_compressed.webm`);
+          await storageRef.put(finalBlob);
+          finalUrlOrBase64 = await storageRef.getDownloadURL();
+        } else {
+          // Default Base64 mode (zero-regression with existing Realtime Database setup)
+          if (finalBlob.size > 45 * 1024 * 1024) {
+            throw new Error('حجم الفيديو بعد الضغط ما زال يتجاوز 45 ميجابايت.');
+          }
+          finalUrlOrBase64 = await new Promise((res, rej) => {
+            const reader = new FileReader();
+            reader.onload = e => res(e.target.result);
+            reader.onerror = rej;
+            reader.readAsDataURL(finalBlob);
+          });
+        }
+
+        document.getElementById(targetInputId).value = finalUrlOrBase64;
+        progressBar.style.width = '100%';
+        progressBar.classList.remove('progress-bar-animated');
+        percentText.innerText = '100%';
+        statusText.innerHTML = '<i class="fa-solid fa-circle-check text-success me-1"></i>تم ضغط وتجهيز الفيديو بنجاح!';
+
+        statsBox.classList.remove('d-none');
+        statsBox.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><strong>الحجم الأصلي:</strong> <span class="text-danger">${formatBytes(originalSize)}</span></span>
+            <span><strong>الحجم بعد الضغط:</strong> <span class="text-success fw-bold">${formatBytes(compressedSize)}</span></span>
+            <span class="badge bg-success">توفير ${savedPercent}% من المساحة</span>
+          </div>
+        `;
+      } catch (err) {
+        console.error(err);
+        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>تعذر الضغط التلقائي، جاري التحويل المباشر...`;
+        // Fallback to direct Base64 if MediaRecorder fails on an exotic codec
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          document.getElementById(targetInputId).value = e.target.result;
+          progressBar.style.width = '100%';
+          percentText.innerText = '100%';
+          statusText.innerHTML = '<i class="fa-solid fa-circle-check text-success me-1"></i>تم تجهيز الفيديو بنجاح!';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // =========================================================================
+    // 3. الوظائف الأساسية للمنصة (Zero Regression - مطابقة 100% للكود الأصلي)
+    // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
+      init3DBackground();
+      setupDragAndDropZones();
+
       fullNewsModalInstance = new bootstrap.Modal(document.getElementById('fullNewsModal'));
       imageZoomModalInstance = new bootstrap.Modal(document.getElementById('imageZoomModal'));
       unifiedLoginModalInstance = new bootstrap.Modal(document.getElementById('unifiedLoginModal'));
@@ -1027,17 +1746,18 @@
         const item = pdfLibraryData[k];
         return `
           <div class="col-md-4">
-            <div class="p-3 bg-white border border-danger rounded-4 shadow-sm text-center">
+            <div class="p-3 bg-white border border-danger rounded-4 shadow-sm text-center tilt-item">
               <i class="fa-solid fa-file-pdf fa-3x text-danger mb-2"></i>
               <h6 class="fw-bold text-dark">${item.title}</h6>
               <div class="d-flex justify-content-center gap-2 mt-3">
-                <a href="${item.pdfUrl}" target="_blank" class="btn btn-sm btn-outline-danger fw-bold"><i class="fa-solid fa-eye me-1"></i>فتح PDF</a>
-                <a href="${item.pdfUrl}" download="${item.title}.pdf" class="btn btn-sm btn-danger fw-bold"><i class="fa-solid fa-download me-1"></i>تحميل</a>
+                <a href="${item.pdfUrl}" target="_blank" class="btn btn-sm btn-outline-danger btn-3d fw-bold"><i class="fa-solid fa-eye me-1"></i>فتح PDF</a>
+                <a href="${item.pdfUrl}" download="${item.title}.pdf" class="btn btn-sm btn-danger btn-3d fw-bold"><i class="fa-solid fa-download me-1"></i>تحميل</a>
               </div>
             </div>
           </div>
         `;
       }).join('');
+      applyVanillaTilt();
     }
 
     function renderAdminPdfLibrary() {
@@ -1113,6 +1833,8 @@
       document.getElementById('podMediaUrl').value = '';
       document.getElementById('podSubmitBtn').innerText = "نشر حلقة البودكاست";
       document.getElementById('podCancelBtn').classList.add('d-none');
+      const wrap = document.getElementById('podVideoProgressWrap');
+      if (wrap) wrap.classList.add('d-none');
     }
 
     function renderPublicPodcast() {
@@ -1127,15 +1849,15 @@
         const item = podcastData[k];
         return `
           <div class="col-md-6">
-            <div class="p-3 bg-light border border-primary rounded-4 shadow-sm">
+            <div class="p-3 bg-light border border-primary rounded-4 shadow-sm tilt-item">
               <div class="d-flex align-items-center gap-3 mb-2">
-                ${item.coverUrl ? `<img src="${item.coverUrl}" style="width:65px; height:65px; object-fit:cover; border-radius:10px;" class="cursor-pointer" onclick="openZoomImage('${item.coverUrl}')">` : '<i class="fa-solid fa-podcast text-primary fs-2"></i>'}
+                ${item.coverUrl ? `<img src="${item.coverUrl}" style="width:65px; height:65px; object-fit:cover; border-radius:12px;" class="cursor-pointer shadow-sm" onclick="openZoomImage('${item.coverUrl}')">` : '<i class="fa-solid fa-podcast text-primary fs-2"></i>'}
                 <div>
                   <h6 class="fw-bold text-dark m-0">${item.title}</h6>
                   <span class="badge bg-primary mt-1" style="font-size: 0.65rem;">${item.category}</span>
                 </div>
               </div>
-              ${item.mediaUrl && item.mediaType === 'video' ? `<video src="${item.mediaUrl}" controls class="w-100 rounded mb-2" style="max-height: 250px; background:#000;"></video>` : ''}
+              ${item.mediaUrl && item.mediaType === 'video' ? `<video src="${item.mediaUrl}" controls class="w-100 rounded-3 mb-2" style="max-height: 250px; background:#000;"></video>` : ''}
               ${item.mediaUrl && item.mediaType === 'audio' ? `<audio src="${item.mediaUrl}" controls class="w-100"></audio>` : ''}
               <div class="text-muted small mt-2 d-flex justify-content-between">
                 <span>المقدم: ${item.author}</span>
@@ -1145,6 +1867,7 @@
           </div>
         `;
       }).join('');
+      applyVanillaTilt();
     }
 
     function renderAdminPodcastList() {
@@ -1198,26 +1921,29 @@
 
       container.innerHTML = filteredKeys.map(key => {
         const item = allNewsData[key];
-        let mediaHtml = item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.title}" onclick="openZoomImage('${item.imageUrl}')">` : '';
+        let mediaHtml = item.imageUrl
+          ? `<img src="${item.imageUrl}" alt="${item.title}" onclick="openZoomImage('${item.imageUrl}')">`
+          : (item.videoUrl ? `<video src="${item.videoUrl}" controls class="w-100" style="max-height: 360px;"></video>` : '');
 
         return `
           <div class="news-card">
             <div class="card-media-wrapper">
               <span class="news-badge">${item.category || 'عاجل'}</span>
-              <span class="badge bg-danger position-absolute top-0 start-0 m-2" style="font-size: 0.7rem; z-index: 5;">${item.genre || 'خبر'}</span>
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2 shadow" style="font-size: 0.72rem; z-index: 5;">${item.genre || 'خبر'}</span>
               ${mediaHtml}
             </div>
             <div class="card-content">
               <h5 class="card-news-title" style="color: ${item.titleColor || '#d32f2f'};" onclick="openFullNewsModal('${key}')">${item.title}</h5>
               <p class="text-secondary small mb-2">${item.summary || ''}</p>
               <div class="d-flex justify-content-between align-items-center text-muted small border-top pt-2">
-                <span>${item.author || 'المحرر'}</span>
-                <span>${new Date(item.createdAt || Date.now()).toLocaleDateString('ar-EG')}</span>
+                <span><i class="fa-solid fa-user-pen me-1 text-primary"></i>${item.author || 'المحرر'}</span>
+                <span><i class="fa-regular fa-calendar me-1"></i>${new Date(item.createdAt || Date.now()).toLocaleDateString('ar-EG')}</span>
               </div>
             </div>
           </div>
         `;
       }).join('');
+      applyVanillaTilt();
     }
 
     function renderAdminPendingNews() {
@@ -1299,6 +2025,8 @@
       document.getElementById('adminExtraImagesContainer').innerHTML = '';
       document.getElementById('newsSubmitBtn').innerText = "نشر المحتوى";
       document.getElementById('cancelNewsEditBtn').classList.add('d-none');
+      const wrap = document.getElementById('adminVideoProgressWrap');
+      if (wrap) wrap.classList.add('d-none');
     }
 
     function openFullNewsModal(key) {
@@ -1313,14 +2041,14 @@
       
       document.getElementById('modalPdfContainer').innerHTML = item.pdfUrl ? `
         <div class="my-3 p-3 bg-light border border-danger rounded text-center shadow-sm">
-          <a href="${item.pdfUrl}" target="_blank" class="btn btn-danger fw-bold shadow"><i class="fa-solid fa-file-pdf me-2"></i>عرض أو تحميل ملف التكليف (PDF)</a>
+          <a href="${item.pdfUrl}" target="_blank" class="btn btn-danger btn-3d fw-bold shadow"><i class="fa-solid fa-file-pdf me-2"></i>عرض أو تحميل ملف التكليف (PDF)</a>
         </div>
       ` : '';
 
       const topContainer = document.getElementById('modalTopImagesContainer');
-      topContainer.innerHTML = item.imageUrl ? `<div class="mb-3 text-center"><img src="${item.imageUrl}" class="img-fluid rounded shadow-sm cursor-pointer" style="max-height: 400px; object-fit: contain;" onclick="openZoomImage('${item.imageUrl}')"></div>` : '';
+      topContainer.innerHTML = item.imageUrl ? `<div class="mb-3 text-center"><img src="${item.imageUrl}" class="img-fluid rounded-4 shadow-sm cursor-pointer" style="max-height: 400px; object-fit: contain;" onclick="openZoomImage('${item.imageUrl}')"></div>` : '';
 
-      document.getElementById('modalVideoContainer').innerHTML = item.videoUrl ? `<video src="${item.videoUrl}" controls class="w-100 rounded" style="max-height: 400px; background: #000;"></video>` : '';
+      document.getElementById('modalVideoContainer').innerHTML = item.videoUrl ? `<video src="${item.videoUrl}" controls class="w-100 rounded-4 shadow" style="max-height: 400px; background: #000;"></video>` : '';
       document.getElementById('modalAudioContainer').innerHTML = item.audioUrl ? `<div class="p-2 bg-light border rounded-3 mb-3"><label class="form-label small fw-bold text-primary mb-1"><i class="fa-solid fa-volume-high me-1"></i>المادة الصوتية:</label><audio src="${item.audioUrl}" controls class="w-100"></audio></div>` : '';
 
       let bodyHtml = item.body || '';
@@ -1329,7 +2057,7 @@
         item.extraImages.forEach(img => {
           const imgMarkup = `
             <div class="my-3 text-center">
-              <img src="${img.url}" class="img-fluid rounded shadow-sm cursor-pointer" style="max-height: 350px; object-fit: contain;" onclick="openZoomImage('${img.url}')">
+              <img src="${img.url}" class="img-fluid rounded-4 shadow-sm cursor-pointer" style="max-height: 350px; object-fit: contain;" onclick="openZoomImage('${img.url}')">
               ${img.caption ? `<div class="text-muted mt-1" style="font-size: 0.75rem; font-style: italic;">${img.caption}</div>` : ''}
             </div>
           `;
@@ -1407,6 +2135,8 @@
       db.ref('pendingNews').push(reportPayload).then(() => {
         alert("تم إرسال تقريرك بنجاح وسيتم مراجعته ونشره من قِبل الأدمن أو أستاذ المادة.");
         document.getElementById('reporterNewsBodyEditor').innerHTML = '';
+        const wrap = document.getElementById('reporterVideoProgressWrap');
+        if (wrap) wrap.classList.add('d-none');
       });
     }
 
@@ -1431,8 +2161,8 @@
         const m = teamMembersData[k];
         const html = `
           <div class="col-md-4 col-6">
-            <div class="p-2 bg-light border rounded text-center shadow-sm">
-              ${m.photoUrl ? `<img src="${m.photoUrl}" style="width:55px; height:55px; border-radius:50%; object-fit:cover;" class="mb-1 cursor-pointer" onclick="openZoomImage('${m.photoUrl}')">` : '<i class="fa-solid fa-user-circle fs-2 text-secondary mb-1"></i>'}
+            <div class="p-3 bg-light border rounded-4 text-center shadow-sm tilt-item">
+              ${m.photoUrl ? `<img src="${m.photoUrl}" style="width:62px; height:62px; border-radius:50%; object-fit:cover; border: 2px solid var(--primary-orange);" class="mb-2 cursor-pointer shadow-sm" onclick="openZoomImage('${m.photoUrl}')">` : '<i class="fa-solid fa-user-circle fs-1 text-secondary mb-2"></i>'}
               <div class="fw-bold small">${m.name}</div>
               <div class="text-muted" style="font-size:0.75rem;">${m.role}</div>
             </div>
@@ -1446,6 +2176,7 @@
       supGrid.innerHTML = sups.length ? sups.join('') : '<div class="text-muted small">لا توجد بيانات.</div>';
       admGrid.innerHTML = adms.length ? adms.join('') : '<div class="text-muted small">لا توجد بيانات.</div>';
       edGrid.innerHTML = eds.length ? eds.join('') : '<div class="text-muted small">لا توجد بيانات.</div>';
+      applyVanillaTilt();
     }
 
     function renderAdminTeamMembersList() {
@@ -1572,8 +2303,8 @@
           document.getElementById('displayAboutDescription').innerText = info.aboutDesc || 'منصة تدريبية لتطبيق الفنون الصحفية.';
 
           document.getElementById('displayLogosContainer').innerHTML = `
-            ${info.uniLogo ? `<img src="${info.uniLogo}" style="height:60px; object-fit:contain;" class="cursor-pointer" onclick="openZoomImage('${info.uniLogo}')">` : ''}
-            ${info.collLogo ? `<img src="${info.collLogo}" style="height:60px; object-fit:contain;" class="cursor-pointer" onclick="openZoomImage('${info.collLogo}')">` : ''}
+            ${info.uniLogo ? `<img src="${info.uniLogo}" style="height:65px; object-fit:contain;" class="cursor-pointer" onclick="openZoomImage('${info.uniLogo}')">` : ''}
+            ${info.collLogo ? `<img src="${info.collLogo}" style="height:65px; object-fit:contain;" class="cursor-pointer" onclick="openZoomImage('${info.collLogo}')">` : ''}
           `;
         }
       });
