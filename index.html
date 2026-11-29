@@ -535,15 +535,15 @@
 
   <script>
     // =========================================================================
-    // إعدادات التخزين السحابي للفيديوهات المضغوطة (جاهزة للتفعيل الفوري)
+    // إعدادات التخزين السحابي للفيديوهات المضغوطة
     // =========================================================================
     const VIDEO_UPLOAD_CONFIG = {
       provider: 'base64', // 'base64' | 'firebase_storage' | 'cloudinary'
       cloudinaryCloudName: 'YOUR_CLOUD_NAME',
       cloudinaryUploadPreset: 'YOUR_UNSIGNED_UPLOAD_PRESET',
-      maxWidth: 854,
-      maxHeight: 480,
-      videoBitsPerSecond: 750000
+      maxWidth: 720,
+      maxHeight: 406,
+      videoBitsPerSecond: 650000
     };
 
     const firebaseConfig = {
@@ -723,7 +723,7 @@
                 <i class="fa-solid fa-cloud-arrow-up fs-2 text-success mb-2"></i>
                 <div class="fw-bold small">اسحب الفيديو وأفلته هنا، أو اضغط لاختيار فيديو من جهازك</div>
                 <div class="text-muted" style="font-size: 0.75rem;">سيتم ضغط الفيديو تلقائياً لتقليل الحجم وتسريع الرفع مع الحفاظ على الجودة</div>
-                <input type="file" id="adminVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'newsVideoUrl', 'adminVideoProgressWrap')">
+                <input type="file" id="adminVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'newsVideoUrl', 'adminVideoProgressWrap', 'newsSubmitBtn')">
               </div>
               <input type="hidden" id="newsVideoUrl">
               <div id="adminVideoProgressWrap" class="d-none mt-2">
@@ -784,12 +784,12 @@
             </div>
 
             <div class="col-md-6 mt-2">
-              <label class="form-label small fw-bold"><i class="fa-solid fa-video me-1 text-danger"></i>رفع فيديو الإعلان (ضغط تلقائي ذكي):</label>
-              <input type="file" id="posterVideoInput" class="form-control form-control-sm" accept="video/*" onchange="handleSmartVideoInput(this, 'posterVideoUrl', 'posterVideoProgressWrap')">
+              <label class="form-label small fw-bold"><i class="fa-solid fa-video me-1 text-danger"></i>رفع فيديو الإعلان (متوافق مع الهواتف):</label>
+              <input type="file" id="posterVideoInput" class="form-control form-control-sm" accept="video/mp4,video/webm,video/*" onchange="handleSmartVideoInput(this, 'posterVideoUrl', 'posterVideoProgressWrap', 'posterSubmitBtn')">
               <input type="hidden" id="posterVideoUrl">
               <div id="posterVideoProgressWrap" class="d-none mt-2">
                 <div class="d-flex justify-content-between small fw-bold mb-1">
-                  <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو...</span>
+                  <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري تجهيز الفيديو...</span>
                   <span class="video-percent-text">0%</span>
                 </div>
                 <div class="progress" style="height: 8px; border-radius: 10px;">
@@ -875,7 +875,7 @@
             </div>
             <div class="col-md-6 mt-2">
               <label class="form-label small fw-bold text-success">مقطع صوتي أو فيديو من الهاتف:</label>
-              <input type="file" class="form-control form-control-sm" accept="audio/*,video/*" onchange="handlePodcastMediaInput(this, 'podMediaUrl', 'podVideoProgressWrap')">
+              <input type="file" class="form-control form-control-sm" accept="audio/*,video/*" onchange="handlePodcastMediaInput(this, 'podMediaUrl', 'podVideoProgressWrap', 'podSubmitBtn')">
               <input type="hidden" id="podMediaUrl">
               <select id="podMediaType" class="form-select form-select-sm mt-1">
                 <option value="audio">صوت (Audio)</option>
@@ -1090,7 +1090,7 @@
               <i class="fa-solid fa-video fs-2 text-success mb-2"></i>
               <div class="fw-bold small">اسحب الفيديو وأفلته هنا، أو اضغط للاختيار</div>
               <div class="text-muted" style="font-size: 0.75rem;">يدعم MP4, MOV, WebM — يتم ضغط الفيديو في المتصفح تلقائياً قبل الإرسال</div>
-              <input type="file" id="reporterVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'reporterNewsVideoUrl', 'reporterVideoProgressWrap')">
+              <input type="file" id="reporterVideoFileInput" class="d-none" accept="video/*" onchange="handleSmartVideoInput(this, 'reporterNewsVideoUrl', 'reporterVideoProgressWrap', 'reporterSubmitBtn')">
             </div>
             <input type="hidden" id="reporterNewsVideoUrl">
             <div id="reporterVideoProgressWrap" class="d-none mt-2">
@@ -1246,10 +1246,39 @@
     let siteCategories = ["الكل", "أزمة إدمان الألعاب الإلكترونية ومقاطع الريلز", "أخبار عاجلة", "تقارير الأزمة", "مقالات تحليلية", "تغطية ميدانية"];
     let currentCategoryFilter = 'الكل';
     let currentLoggedInUser = null;
+    const blobUrlCache = {};
 
     let fullNewsModalInstance = null;
     let imageZoomModalInstance = null;
     let unifiedLoginModalInstance = null;
+
+    // =========================================================================
+    // محول Base64 إلى Blob URL لضمان تشغيل الفيديو على جميع الهواتف بدون خطأ MIME
+    // =========================================================================
+    function getPlayableVideoUrl(rawUrl) {
+      if (!rawUrl) return '';
+      if (!rawUrl.startsWith('data:')) return rawUrl;
+      if (blobUrlCache[rawUrl]) return blobUrlCache[rawUrl];
+      try {
+        const commaIdx = rawUrl.indexOf(',');
+        const meta = rawUrl.substring(5, commaIdx);
+        const base64Data = rawUrl.substring(commaIdx + 1);
+        const cleanMime = meta.split(';')[0] || 'video/mp4';
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: cleanMime });
+        const blobUrl = URL.createObjectURL(blob);
+        blobUrlCache[rawUrl] = blobUrl;
+        return blobUrl;
+      } catch (e) {
+        console.warn("Fallback to raw data URL:", e);
+        return rawUrl;
+      }
+    }
 
     // =========================================================================
     // 1. محرك الخلفية ثلاثية الأبعاد (Lightweight 3D Interactive Canvas)
@@ -1368,7 +1397,7 @@
     }
 
     // =========================================================================
-    // 2. محرك ضغط الفيديوهات داخل المتصفح (HTML5 Video + Canvas + MediaRecorder)
+    // 2. محرك ضغط الفيديوهات المتوافق مع الهواتف (MP4 / VP8 Clean MIME)
     // =========================================================================
     function formatBytes(bytes) {
       if (bytes === 0) return '0 Bytes';
@@ -1380,8 +1409,8 @@
 
     function setupDragAndDropZones() {
       const zones = [
-        { zoneId: 'adminVideoDropZone', inputId: 'adminVideoFileInput', targetId: 'newsVideoUrl', progressId: 'adminVideoProgressWrap' },
-        { zoneId: 'reporterVideoDropZone', inputId: 'reporterVideoFileInput', targetId: 'reporterNewsVideoUrl', progressId: 'reporterVideoProgressWrap' }
+        { zoneId: 'adminVideoDropZone', inputId: 'adminVideoFileInput', targetId: 'newsVideoUrl', progressId: 'adminVideoProgressWrap', btnId: 'newsSubmitBtn' },
+        { zoneId: 'reporterVideoDropZone', inputId: 'reporterVideoFileInput', targetId: 'reporterNewsVideoUrl', progressId: 'reporterVideoProgressWrap', btnId: 'reporterSubmitBtn' }
       ];
 
       zones.forEach(cfg => {
@@ -1406,7 +1435,7 @@
         zone.addEventListener('drop', (e) => {
           const files = e.dataTransfer.files;
           if (files && files.length > 0 && files[0].type.startsWith('video/')) {
-            processAndUploadVideo(files[0], cfg.targetId, cfg.progressId);
+            processAndUploadVideo(files[0], cfg.targetId, cfg.progressId, cfg.btnId);
           } else {
             alert("يرجى إفلات ملف فيديو صالح (MP4 / WebM / MOV).");
           }
@@ -1414,7 +1443,7 @@
       });
     }
 
-    function handleSmartVideoInput(fileInput, targetInputId, progressWrapId) {
+    function handleSmartVideoInput(fileInput, targetInputId, progressWrapId, submitBtnId = null) {
       const file = fileInput.files[0];
       if (!file) return;
       if (!file.type.startsWith('video/')) {
@@ -1422,18 +1451,18 @@
         fileInput.value = "";
         return;
       }
-      processAndUploadVideo(file, targetInputId, progressWrapId);
+      processAndUploadVideo(file, targetInputId, progressWrapId, submitBtnId);
     }
 
-    function handlePodcastMediaInput(fileInput, targetInputId, progressWrapId) {
+    function handlePodcastMediaInput(fileInput, targetInputId, progressWrapId, submitBtnId = null) {
       const file = fileInput.files[0];
       if (!file) return;
       if (file.type.startsWith('video/')) {
         document.getElementById('podMediaType').value = 'video';
-        processAndUploadVideo(file, targetInputId, progressWrapId);
+        processAndUploadVideo(file, targetInputId, progressWrapId, submitBtnId);
       } else {
         document.getElementById('podMediaType').value = 'audio';
-        convertFileToBase64(fileInput, targetInputId, 7);
+        convertFileToBase64(fileInput, targetInputId, 7, null, submitBtnId);
       }
     }
 
@@ -1486,13 +1515,15 @@
             }
           } catch (err) {}
 
+          // إعطاء الأولوية لـ MP4 ثم VP8 المتوافقة تماماً مع الهواتف
           const mimeTypes = [
-            'video/webm;codecs=vp9,opus',
+            'video/mp4',
             'video/webm;codecs=vp8,opus',
-            'video/webm',
-            'video/mp4'
+            'video/webm;codecs=vp8',
+            'video/webm'
           ];
           const selectedMime = mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) || '';
+          const cleanBaseMime = selectedMime.startsWith('video/mp4') ? 'video/mp4' : 'video/webm';
 
           let recorder;
           try {
@@ -1513,7 +1544,7 @@
 
           recorder.onstop = () => {
             URL.revokeObjectURL(objectUrl);
-            const compressedBlob = new Blob(chunks, { type: selectedMime || 'video/webm' });
+            const compressedBlob = new Blob(chunks, { type: cleanBaseMime });
             resolve(compressedBlob);
           };
 
@@ -1555,38 +1586,46 @@
       });
     }
 
-    async function processAndUploadVideo(file, targetInputId, progressWrapId) {
+    async function processAndUploadVideo(file, targetInputId, progressWrapId, submitBtnId = null) {
       const wrap = document.getElementById(progressWrapId);
       const statusText = wrap.querySelector('.video-status-text');
       const percentText = wrap.querySelector('.video-percent-text');
       const progressBar = wrap.querySelector('.video-progress-bar');
       const statsBox = wrap.querySelector('.video-stats-text');
+      const submitBtn = submitBtnId ? document.getElementById(submitBtnId) : null;
+
+      if (submitBtn) submitBtn.disabled = true;
 
       wrap.classList.remove('d-none');
       statsBox.classList.add('d-none');
       progressBar.style.width = '5%';
       percentText.innerText = '5%';
-      statusText.innerHTML = '<i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو في المتصفح...';
+      statusText.innerHTML = '<i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط وتجهيز الفيديو للهواتف...';
 
       const originalSize = file.size;
 
       try {
         let finalBlob = file;
-        if (file.size > 1.5 * 1024 * 1024 && typeof MediaRecorder !== 'undefined') {
-          const compressed = await compressVideoInBrowser(file, (pct) => {
-            const scaledPct = Math.round(pct * 0.8);
-            progressBar.style.width = scaledPct + '%';
-            percentText.innerText = scaledPct + '%';
-          });
-          if (compressed && compressed.size < originalSize) {
-            finalBlob = compressed;
+        // إذا كان الملف MP4 وصغير (أقل من 4 ميجا) نرفعه بصيغته الأصلية MP4 لضمان أعلى توافق
+        if (file.size > 4 * 1024 * 1024 && typeof MediaRecorder !== 'undefined') {
+          try {
+            const compressed = await compressVideoInBrowser(file, (pct) => {
+              const scaledPct = Math.round(pct * 0.8);
+              progressBar.style.width = scaledPct + '%';
+              percentText.innerText = scaledPct + '%';
+            });
+            if (compressed && compressed.size < originalSize) {
+              finalBlob = compressed;
+            }
+          } catch (compErr) {
+            console.warn("Compression fallback to original MP4:", compErr);
           }
         }
 
         const compressedSize = finalBlob.size;
         const savedPercent = Math.max(0, Math.round(((originalSize - compressedSize) / originalSize) * 100));
 
-        statusText.innerHTML = '<i class="fa-solid fa-cloud-arrow-up fa-bounce me-1"></i>جاري تجهيز ورفع الفيديو المضغوط...';
+        statusText.innerHTML = '<i class="fa-solid fa-cloud-arrow-up fa-bounce me-1"></i>جاري حفظ الفيديو...';
         progressBar.style.width = '88%';
         percentText.innerText = '88%';
 
@@ -1594,7 +1633,7 @@
 
         if (VIDEO_UPLOAD_CONFIG.provider === 'cloudinary' && VIDEO_UPLOAD_CONFIG.cloudinaryCloudName !== 'YOUR_CLOUD_NAME') {
           const formData = new FormData();
-          formData.append('file', finalBlob, 'compressed_video.webm');
+          formData.append('file', finalBlob, 'video.mp4');
           formData.append('upload_preset', VIDEO_UPLOAD_CONFIG.cloudinaryUploadPreset);
           const res = await fetch(`https://api.cloudinary.com/v1_1/${VIDEO_UPLOAD_CONFIG.cloudinaryCloudName}/video/upload`, {
             method: 'POST',
@@ -1604,43 +1643,49 @@
           if (!data.secure_url) throw new Error('فشل الرفع إلى Cloudinary');
           finalUrlOrBase64 = data.secure_url;
         } else if (VIDEO_UPLOAD_CONFIG.provider === 'firebase_storage' && storage) {
-          const storageRef = storage.ref(`videos/${Date.now()}_compressed.webm`);
+          const storageRef = storage.ref(`videos/${Date.now()}_video.mp4`);
           await storageRef.put(finalBlob);
           finalUrlOrBase64 = await storageRef.getDownloadURL();
         } else {
           if (finalBlob.size > 7 * 1024 * 1024) {
-            throw new Error('حجم الفيديو بعد الضغط ما زال يتجاوز 7 ميجابايت (حد قاعدة البيانات المجانية).');
+            throw new Error('حجم الفيديو يتجاوز 7 ميجابايت (حد قاعدة البيانات المجانية).');
           }
-          finalUrlOrBase64 = await new Promise((res, rej) => {
+          const rawDataUrl = await new Promise((res, rej) => {
             const reader = new FileReader();
             reader.onload = e => res(e.target.result);
             reader.onerror = rej;
             reader.readAsDataURL(finalBlob);
           });
+          // تنظيف MIME type ليخلو من أي codecs غير مدعومة في المتصفح
+          const safeMime = (finalBlob.type && finalBlob.type.includes('webm')) ? 'video/webm' : 'video/mp4';
+          const base64Body = rawDataUrl.substring(rawDataUrl.indexOf(',') + 1);
+          finalUrlOrBase64 = `data:${safeMime};base64,${base64Body}`;
         }
 
         document.getElementById(targetInputId).value = finalUrlOrBase64;
         progressBar.style.width = '100%';
         progressBar.classList.remove('progress-bar-animated');
         percentText.innerText = '100%';
-        statusText.innerHTML = '<i class="fa-solid fa-circle-check text-success me-1"></i>تم ضغط وتجهيز الفيديو بنجاح!';
+        statusText.innerHTML = '<i class="fa-solid fa-circle-check text-success me-1"></i>تم تجهيز الفيديو بنجاح وجاهز للنشر!';
 
         statsBox.classList.remove('d-none');
         statsBox.innerHTML = `
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span><strong>الحجم الأصلي:</strong> <span class="text-danger">${formatBytes(originalSize)}</span></span>
-            <span><strong>الحجم بعد الضغط:</strong> <span class="text-success fw-bold">${formatBytes(compressedSize)}</span></span>
-            <span class="badge bg-success">توفير ${savedPercent}% من المساحة</span>
+            <span><strong>الحجم الجاهز:</strong> <span class="text-success fw-bold">${formatBytes(compressedSize)}</span></span>
+            ${savedPercent > 0 ? `<span class="badge bg-success">توفير ${savedPercent}%</span>` : '<span class="badge bg-primary">صيغة متوافقة</span>'}
           </div>
         `;
       } catch (err) {
         console.error(err);
-        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>${err.message || 'تعذر ضغط الفيديو'}`;
+        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>${err.message || 'تعذر تجهيز الفيديو'}`;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
 
     // =========================================================================
-    // 3. الوظائف الأساسية للمنصة (Zero Regression + بوسترات وإعلانات الأزمات)
+    // 3. الوظائف الأساسية للمنصة
     // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
       init3DBackground();
@@ -1897,7 +1942,7 @@
       const btn = document.getElementById('posterSubmitBtn');
 
       if (!imageUrl && !videoUrl) {
-        alert("يرجى رفع صورة بوستر أو فيديو إعلاني (أو كليهما) قبل النشر!");
+        alert("يرجى رفع صورة بوستر أو فيديو إعلاني (والانتظار حتى اكتمال التجهيز) قبل النشر!");
         return;
       }
 
@@ -1976,6 +2021,7 @@
 
       container.innerHTML = filteredKeys.map(k => {
         const item = postersData[k];
+        const playableVideo = item.videoUrl ? getPlayableVideoUrl(item.videoUrl) : '';
         return `
           <div class="col-md-4 col-sm-6">
             <div class="poster-card tilt-item">
@@ -1984,11 +2030,11 @@
                   <span class="badge bg-info text-dark position-absolute top-0 end-0 m-2 fw-bold shadow-sm" style="z-index: 4; font-size: 0.7rem;">${item.posterType || 'بوستر / إعلان'}</span>
                   <span class="badge bg-danger position-absolute top-0 start-0 m-2 fw-bold shadow-sm" style="z-index: 4; font-size: 0.68rem;">${item.category}</span>
                   ${item.imageUrl ? `<img src="${item.imageUrl}" alt="بوستر ${item.category}" onclick="openZoomImage('${item.imageUrl}')">` : ''}
-                  ${(!item.imageUrl && item.videoUrl) ? `<video src="${item.videoUrl}" controls></video>` : ''}
+                  ${(!item.imageUrl && playableVideo) ? `<video src="${playableVideo}" controls playsinline preload="metadata"></video>` : ''}
                 </div>
-                ${(item.imageUrl && item.videoUrl) ? `
+                ${(item.imageUrl && playableVideo) ? `
                   <div class="p-2 bg-dark">
-                    <video src="${item.videoUrl}" controls class="w-100 rounded" style="max-height: 200px;"></video>
+                    <video src="${playableVideo}" controls playsinline preload="metadata" class="w-100 rounded" style="max-height: 200px;"></video>
                   </div>
                 ` : ''}
               </div>
@@ -2183,6 +2229,7 @@
       }
       container.innerHTML = keys.map(k => {
         const item = podcastData[k];
+        const playableMedia = item.mediaUrl && item.mediaType === 'video' ? getPlayableVideoUrl(item.mediaUrl) : item.mediaUrl;
         return `
           <div class="col-md-6">
             <div class="p-3 bg-light border border-primary rounded-4 shadow-sm tilt-item">
@@ -2193,8 +2240,8 @@
                   <span class="badge bg-primary mt-1" style="font-size: 0.65rem;">${item.category}</span>
                 </div>
               </div>
-              ${item.mediaUrl && item.mediaType === 'video' ? `<video src="${item.mediaUrl}" controls class="w-100 rounded-3 mb-2" style="max-height: 250px; background:#000;"></video>` : ''}
-              ${item.mediaUrl && item.mediaType === 'audio' ? `<audio src="${item.mediaUrl}" controls class="w-100"></audio>` : ''}
+              ${playableMedia && item.mediaType === 'video' ? `<video src="${playableMedia}" controls playsinline preload="metadata" class="w-100 rounded-3 mb-2" style="max-height: 250px; background:#000;"></video>` : ''}
+              ${playableMedia && item.mediaType === 'audio' ? `<audio src="${playableMedia}" controls class="w-100"></audio>` : ''}
               <div class="text-muted small mt-2 d-flex justify-content-between">
                 <span>المقدم: ${item.author}</span>
                 <span>${new Date(item.createdAt || Date.now()).toLocaleDateString('ar-EG')}</span>
@@ -2257,9 +2304,10 @@
 
       container.innerHTML = filteredKeys.map(key => {
         const item = allNewsData[key];
+        const playableVideo = item.videoUrl ? getPlayableVideoUrl(item.videoUrl) : '';
         let mediaHtml = item.imageUrl
           ? `<img src="${item.imageUrl}" alt="${item.title}" onclick="openZoomImage('${item.imageUrl}')">`
-          : (item.videoUrl ? `<video src="${item.videoUrl}" controls class="w-100" style="max-height: 360px;"></video>` : '');
+          : (playableVideo ? `<video src="${playableVideo}" controls playsinline preload="metadata" class="w-100" style="max-height: 360px;"></video>` : '');
 
         return `
           <div class="news-card">
@@ -2389,7 +2437,8 @@
       const topContainer = document.getElementById('modalTopImagesContainer');
       topContainer.innerHTML = item.imageUrl ? `<div class="mb-3 text-center"><img src="${item.imageUrl}" class="img-fluid rounded-4 shadow-sm cursor-pointer" style="max-height: 400px; object-fit: contain;" onclick="openZoomImage('${item.imageUrl}')"></div>` : '';
 
-      document.getElementById('modalVideoContainer').innerHTML = item.videoUrl ? `<video src="${item.videoUrl}" controls class="w-100 rounded-4 shadow" style="max-height: 400px; background: #000;"></video>` : '';
+      const playableVideo = item.videoUrl ? getPlayableVideoUrl(item.videoUrl) : '';
+      document.getElementById('modalVideoContainer').innerHTML = playableVideo ? `<video src="${playableVideo}" controls playsinline preload="metadata" class="w-100 rounded-4 shadow" style="max-height: 400px; background: #000;"></video>` : '';
       document.getElementById('modalAudioContainer').innerHTML = item.audioUrl ? `<div class="p-2 bg-light border rounded-3 mb-3"><label class="form-label small fw-bold text-primary mb-1"><i class="fa-solid fa-volume-high me-1"></i>المادة الصوتية:</label><audio src="${item.audioUrl}" controls class="w-100"></audio></div>` : '';
 
       let bodyHtml = item.body || '';
