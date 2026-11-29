@@ -660,8 +660,9 @@
 
             <div class="col-md-4 mt-2">
               <label class="form-label small fw-bold text-danger"><i class="fa-solid fa-file-pdf me-1"></i>ملف PDF:</label>
-              <input type="file" class="form-control form-control-sm" accept="application/pdf" onchange="convertFileToBase64(this, 'newsPdfUrl', 15)">
+              <input type="file" class="form-control form-control-sm" accept="application/pdf" onchange="convertFileToBase64(this, 'newsPdfUrl', 7, 'newsPdfStatus', 'newsSubmitBtn')">
               <input type="hidden" id="newsPdfUrl">
+              <div id="newsPdfStatus" class="small mt-1 fw-bold"></div>
             </div>
             <div class="col-md-4 mt-2">
               <label class="form-label small fw-bold"><i class="fa-solid fa-image me-1"></i>صورة رئيسية:</label>
@@ -670,7 +671,7 @@
             </div>
             <div class="col-md-4 mt-2">
               <label class="form-label small fw-bold text-warning"><i class="fa-solid fa-microphone me-1"></i>صوت من الهاتف:</label>
-              <input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'newsAudioUrl', 30)">
+              <input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'newsAudioUrl', 7)">
               <input type="hidden" id="newsAudioUrl">
             </div>
 
@@ -821,10 +822,18 @@
       <div id="adminTabPdflib" class="d-none pub-auth-content">
         <h6 class="fw-bold small text-danger mb-3">إدارة مكتبة التكاليف (PDF فقط - المطور وأستاذ المادة):</h6>
         <form onsubmit="handleUploadPdfLib(event)" class="p-3 bg-light rounded border mb-3">
-          <div class="row g-2">
+          <div class="row g-2 align-items-center">
             <div class="col-md-5"><input type="text" id="libPdfTitle" class="form-control form-control-sm" placeholder="عنوان التكليف..." required></div>
-            <div class="col-md-4"><input type="file" id="libPdfFileInput" class="form-control form-control-sm" accept="application/pdf" required onchange="convertFileToBase64(this, 'libPdfBase64', 30)"><input type="hidden" id="libPdfBase64"></div>
-            <div class="col-md-3"><button type="submit" class="btn btn-sm btn-danger btn-3d fw-bold w-100">رفع للمكتبة</button></div>
+            <div class="col-md-4">
+              <input type="file" id="libPdfFileInput" class="form-control form-control-sm" accept="application/pdf,.pdf" required onchange="convertFileToBase64(this, 'libPdfBase64', 7, 'libPdfStatus', 'libPdfSubmitBtn')">
+              <input type="hidden" id="libPdfBase64">
+            </div>
+            <div class="col-md-3">
+              <button type="submit" id="libPdfSubmitBtn" class="btn btn-sm btn-danger btn-3d fw-bold w-100">رفع للمكتبة</button>
+            </div>
+            <div class="col-12">
+              <div id="libPdfStatus" class="small fw-bold mt-1"></div>
+            </div>
           </div>
         </form>
         <div id="adminPdfLibraryList" class="p-2 bg-white rounded border"></div>
@@ -924,7 +933,7 @@
         <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-paper-plane text-warning me-1"></i>إرسال تقرير أو ملف (أعضاء غير مسجلين / زوار)</h5>
       </div>
 
-      <form onsubmit="handleReporterSubmit(event)">
+      <form id="reporterForm" onsubmit="handleReporterSubmit(event)">
         <div class="row g-2">
           <div class="col-md-4">
             <label class="form-label small fw-bold">عنوان التقرير / التكليف:</label>
@@ -955,9 +964,14 @@
             <label class="form-label small fw-bold">نص التقرير:</label>
             <div id="reporterNewsBodyEditor" class="rich-editor" contenteditable="true"></div>
           </div>
-          <div class="col-md-4 mt-3"><label class="form-label small fw-bold text-danger">PDF:</label><input type="file" class="form-control form-control-sm" accept="application/pdf" onchange="convertFileToBase64(this, 'reporterNewsPdfUrl', 15)"><input type="hidden" id="reporterNewsPdfUrl"></div>
+          <div class="col-md-4 mt-3">
+            <label class="form-label small fw-bold text-danger">PDF:</label>
+            <input type="file" class="form-control form-control-sm" accept="application/pdf,.pdf" onchange="convertFileToBase64(this, 'reporterNewsPdfUrl', 7, 'reporterPdfStatus', 'reporterSubmitBtn')">
+            <input type="hidden" id="reporterNewsPdfUrl">
+            <div id="reporterPdfStatus" class="small mt-1 fw-bold"></div>
+          </div>
           <div class="col-md-4 mt-3"><label class="form-label small fw-bold">صورة:</label><input type="file" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'reporterNewsImgUrl')"><input type="hidden" id="reporterNewsImgUrl"></div>
-          <div class="col-md-4 mt-3"><label class="form-label small fw-bold text-warning">صوت:</label><input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'reporterNewsAudioUrl', 30)"><input type="hidden" id="reporterNewsAudioUrl"></div>
+          <div class="col-md-4 mt-3"><label class="form-label small fw-bold text-warning">صوت:</label><input type="file" class="form-control form-control-sm" accept="audio/*" onchange="convertFileToBase64(this, 'reporterNewsAudioUrl', 7)"><input type="hidden" id="reporterNewsAudioUrl"></div>
 
           <!-- Smart Video Drag & Drop + Client-Side Compression (Reporter) -->
           <div class="col-12 mt-3">
@@ -981,7 +995,7 @@
             </div>
           </div>
         </div>
-        <button type="submit" class="btn btn-sm btn-warning btn-3d text-dark fw-bold mt-4 py-2 w-100">إرسال التقرير للمراجعة والنشر</button>
+        <button type="submit" id="reporterSubmitBtn" class="btn btn-sm btn-warning btn-3d text-dark fw-bold mt-4 py-2 w-100">إرسال التقرير للمراجعة والنشر</button>
       </form>
     </div>
 
@@ -1307,7 +1321,7 @@
         processAndUploadVideo(file, targetInputId, progressWrapId);
       } else {
         document.getElementById('podMediaType').value = 'audio';
-        convertFileToBase64(fileInput, targetInputId, 30);
+        convertFileToBase64(fileInput, targetInputId, 7);
       }
     }
 
@@ -1482,8 +1496,8 @@
           await storageRef.put(finalBlob);
           finalUrlOrBase64 = await storageRef.getDownloadURL();
         } else {
-          if (finalBlob.size > 45 * 1024 * 1024) {
-            throw new Error('حجم الفيديو بعد الضغط ما زال يتجاوز 45 ميجابايت.');
+          if (finalBlob.size > 7 * 1024 * 1024) {
+            throw new Error('حجم الفيديو بعد الضغط ما زال يتجاوز 7 ميجابايت (حد قاعدة البيانات المجانية).');
           }
           finalUrlOrBase64 = await new Promise((res, rej) => {
             const reader = new FileReader();
@@ -1509,15 +1523,7 @@
         `;
       } catch (err) {
         console.error(err);
-        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>تعذر الضغط التلقائي، جاري التحويل المباشر...`;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          document.getElementById(targetInputId).value = e.target.result;
-          progressBar.style.width = '100%';
-          percentText.innerText = '100%';
-          statusText.innerHTML = '<i class="fa-solid fa-circle-check text-success me-1"></i>تم تجهيز الفيديو بنجاح!';
-        };
-        reader.readAsDataURL(file);
+        statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>${err.message || 'تعذر ضغط الفيديو'}`;
       }
     }
 
@@ -1567,20 +1573,44 @@
       }
     }
 
-    function convertFileToBase64(fileInput, targetInputId, maxMb = 50) {
+    function convertFileToBase64(fileInput, targetInputId, maxMb = 7, statusElId = null, submitBtnId = null) {
       const file = fileInput.files[0];
-      if (file) {
-        if (file.size > maxMb * 1024 * 1024) {
-          alert(`حجم الملف كبير جداً (أقصى حد ${maxMb} ميجابايت).`);
-          fileInput.value = "";
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          document.getElementById(targetInputId).value = e.target.result;
-        };
-        reader.readAsDataURL(file);
+      const statusEl = statusElId ? document.getElementById(statusElId) : null;
+      const submitBtn = submitBtnId ? document.getElementById(submitBtnId) : null;
+
+      if (!file) {
+        document.getElementById(targetInputId).value = "";
+        if (statusEl) statusEl.innerHTML = "";
+        return;
       }
+
+      if (file.size > maxMb * 1024 * 1024) {
+        alert(`حجم الملف (${formatBytes(file.size)}) يتجاوز الحد المسموح لقاعدة البيانات (${maxMb} ميجابايت). يرجى ضغط الملف أولاً.`);
+        fileInput.value = "";
+        document.getElementById(targetInputId).value = "";
+        if (statusEl) statusEl.innerHTML = `<span class="text-danger"><i class="fa-solid fa-circle-xmark me-1"></i>حجم الملف كبير جداً (الحد الأقصى ${maxMb}MB)</span>`;
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.innerHTML = `<span class="text-primary"><i class="fa-solid fa-spinner fa-spin me-1"></i>جاري تجهيز الملف (${formatBytes(file.size)})...</span>`;
+      }
+      if (submitBtn) submitBtn.disabled = true;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        document.getElementById(targetInputId).value = e.target.result;
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i>تم تجهيز الملف بنجاح (${file.name})</span>`;
+        }
+        if (submitBtn) submitBtn.disabled = false;
+      };
+      reader.onerror = function () {
+        alert("حدث خطأ أثناء قراءة الملف، يرجى المحاولة مرة أخرى.");
+        if (statusEl) statusEl.innerHTML = `<span class="text-danger">فشل قراءة الملف</span>`;
+        if (submitBtn) submitBtn.disabled = false;
+      };
+      reader.readAsDataURL(file);
     }
 
     function addExtraImageRow(imgData = "", captionData = "", posData = "bottom") {
@@ -1739,13 +1769,33 @@
       e.preventDefault();
       const title = document.getElementById('libPdfTitle').value.trim();
       const pdfBase64 = document.getElementById('libPdfBase64').value;
-      if(!pdfBase64) { alert("يرجى اختيار ملف PDF صالح!"); return; }
-      db.ref('pdfLibrary').push({ title, pdfUrl: pdfBase64, createdAt: Date.now() }).then(() => {
-        alert("تم رفع التكليف بنجاح للمكتبة!");
-        document.getElementById('libPdfTitle').value = '';
-        document.getElementById('libPdfFileInput').value = '';
-        document.getElementById('libPdfBase64').value = '';
-      });
+      const btn = document.getElementById('libPdfSubmitBtn');
+      const statusEl = document.getElementById('libPdfStatus');
+
+      if (!pdfBase64) {
+        alert("يرجى اختيار ملف PDF والانتظار ثانية حتى يكتمل تجهيزه!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>جاري الرفع...';
+
+      db.ref('pdfLibrary').push({ title, pdfUrl: pdfBase64, createdAt: Date.now() })
+        .then(() => {
+          alert("تم رفع التكليف بنجاح للمكتبة!");
+          document.getElementById('libPdfTitle').value = '';
+          document.getElementById('libPdfFileInput').value = '';
+          document.getElementById('libPdfBase64').value = '';
+          if (statusEl) statusEl.innerHTML = '';
+        })
+        .catch(err => {
+          console.error(err);
+          alert("فشل رفع الملف إلى قاعدة البيانات: " + err.message);
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.innerHTML = 'رفع للمكتبة';
+        });
     }
 
     function renderPublicPdfLibrary() {
@@ -2032,6 +2082,11 @@
     function resetNewsForm() {
       document.getElementById('newsForm').reset();
       document.getElementById('editingNewsKey').value = '';
+      document.getElementById('newsPdfUrl').value = '';
+      document.getElementById('newsImageUrl').value = '';
+      document.getElementById('newsVideoUrl').value = '';
+      document.getElementById('newsAudioUrl').value = '';
+      document.getElementById('newsPdfStatus').innerHTML = '';
       document.getElementById('newsBodyEditor').innerHTML = '';
       document.getElementById('adminExtraImagesContainer').innerHTML = '';
       document.getElementById('newsSubmitBtn').innerText = "نشر المحتوى";
@@ -2087,6 +2142,7 @@
     function handleNewsSubmit(e) {
       e.preventDefault();
       const editingKey = document.getElementById('editingNewsKey').value;
+      const btn = document.getElementById('newsSubmitBtn');
       let extraImages = [];
       document.querySelectorAll('#adminExtraImagesContainer > div').forEach(row => {
         const url = row.querySelector('input[type="hidden"]').value;
@@ -2112,21 +2168,21 @@
         createdAt: Date.now()
       };
 
-      if(editingKey) {
-        db.ref('news/' + editingKey).update(newsPayload).then(() => {
-          alert("تم تحديث المحتوى بنجاح!");
-          resetNewsForm();
-        });
-      } else {
-        db.ref('news').push(newsPayload).then(() => {
-          alert("تم نشر المحتوى بنجاح!");
-          resetNewsForm();
-        });
-      }
+      btn.disabled = true;
+      const op = editingKey ? db.ref('news/' + editingKey).update(newsPayload) : db.ref('news').push(newsPayload);
+      op.then(() => {
+        alert(editingKey ? "تم تحديث المحتوى بنجاح!" : "تم نشر المحتوى بنجاح!");
+        resetNewsForm();
+      }).catch(err => {
+        alert("حدث خطأ أثناء الحفظ: " + err.message);
+      }).finally(() => {
+        btn.disabled = false;
+      });
     }
 
     function handleReporterSubmit(e) {
       e.preventDefault();
+      const btn = document.getElementById('reporterSubmitBtn');
       const reportPayload = {
         title: document.getElementById('reporterNewsTitle').value.trim(),
         titleColor: document.getElementById('reporterNewsTitleColor').value,
@@ -2143,11 +2199,25 @@
         createdAt: Date.now()
       };
 
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>جاري الإرسال...';
+
       db.ref('pendingNews').push(reportPayload).then(() => {
         alert("تم إرسال تقريرك بنجاح وسيتم مراجعته ونشره من قِبل الأدمن أو أستاذ المادة.");
+        document.getElementById('reporterForm').reset();
+        document.getElementById('reporterNewsPdfUrl').value = '';
+        document.getElementById('reporterNewsImgUrl').value = '';
+        document.getElementById('reporterNewsVideoUrl').value = '';
+        document.getElementById('reporterNewsAudioUrl').value = '';
+        document.getElementById('reporterPdfStatus').innerHTML = '';
         document.getElementById('reporterNewsBodyEditor').innerHTML = '';
         const wrap = document.getElementById('reporterVideoProgressWrap');
         if (wrap) wrap.classList.add('d-none');
+      }).catch(err => {
+        alert("تعذر إرسال التقرير (قد يكون حجم المرفقات كبيراً): " + err.message);
+      }).finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = 'إرسال التقرير للمراجعة والنشر';
       });
     }
 
