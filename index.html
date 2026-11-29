@@ -23,53 +23,51 @@
       --primary-orange: #b71c1c;
       --primary-glow: rgba(183, 28, 28, 0.45);
       --primary-dark: #121624;
-      --card-bg: rgba(255, 255, 255, 0.78);
-      --card-border: rgba(255, 255, 255, 0.55);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-border: rgba(255, 255, 255, 0.65);
       --text-main: #1e2230;
       --bg-light: #eef2f7;
       --header-bg: linear-gradient(135deg, var(--primary-dark) 0%, #1a2236 60%, #2a121b 100%);
       --title-color: #ffffff;
       --subtitle-color: #ff4d4d;
-      --ticker-bg: rgba(255, 255, 255, 0.85);
+      --ticker-bg: rgba(255, 255, 255, 0.88);
       --ticker-text: #1e2230;
-      --btn-category-bg: rgba(255, 255, 255, 0.85);
+      --btn-category-bg: rgba(255, 255, 255, 0.88);
       --btn-category-text: #444444;
       --shadow-3d: 0 15px 35px rgba(18, 22, 36, 0.12), 0 5px 15px rgba(0, 0, 0, 0.06);
-      --shadow-extruded: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.85);
       --inner-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.7);
     }
 
     body.dark-mode {
-      --card-bg: rgba(26, 33, 52, 0.75);
-      --card-border: rgba(255, 255, 255, 0.12);
+      --card-bg: rgba(26, 33, 52, 0.85);
+      --card-border: rgba(255, 255, 255, 0.14);
       --text-main: #f0f4f8;
       --bg-light: #090d16;
-      --ticker-bg: rgba(20, 26, 42, 0.88);
+      --ticker-bg: rgba(20, 26, 42, 0.9);
       --ticker-text: #ffffff;
-      --btn-category-bg: rgba(30, 38, 60, 0.85);
+      --btn-category-bg: rgba(30, 38, 60, 0.88);
       --btn-category-text: #e0e6ed;
       --shadow-3d: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(183, 28, 28, 0.18);
-      --shadow-extruded: 6px 6px 16px rgba(4, 6, 12, 0.8), -4px -4px 12px rgba(40, 50, 78, 0.25);
       --inner-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.12);
     }
 
     body.dark-mode .text-dark,
     body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4, body.dark-mode h5, body.dark-mode h6,
-    body.dark-mode span:not(.badge), body.dark-mode p, body.dark-mode label, body.dark-mode div:not(.badge) {
+    body.dark-mode span:not(.badge), body.dark-mode p, body.dark-mode label, body.dark-mode div:not(.badge):not(.modal-backdrop) {
       color: #f4f7fb !important;
     }
 
     body.dark-mode .bg-light,
     body.dark-mode .bg-white {
-      background-color: rgba(22, 29, 46, 0.85) !important;
+      background-color: rgba(22, 29, 46, 0.9) !important;
       color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.1) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
     }
 
     body.dark-mode .form-control, body.dark-mode .form-select {
-      background-color: rgba(15, 20, 34, 0.9) !important;
+      background-color: rgba(15, 20, 34, 0.95) !important;
       color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
     }
 
     * {
@@ -84,8 +82,29 @@
       transition: background-color 0.4s ease, color 0.4s ease;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
-      perspective: 1200px;
       position: relative;
+    }
+
+    /* Fix Bootstrap Modal Stacking Context & Backdrop Overlap */
+    .modal-backdrop {
+      z-index: 1050 !important;
+    }
+    .modal {
+      z-index: 1055 !important;
+    }
+    .modal-dialog {
+      z-index: 1056 !important;
+      pointer-events: auto !important;
+    }
+    .modal-content {
+      background: var(--card-bg) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 22px !important;
+      border: 1px solid var(--card-border) !important;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4) !important;
+      transform-style: flat !important;
+      pointer-events: auto !important;
     }
 
     /* 3D Interactive Ambient Canvas Background */
@@ -133,7 +152,6 @@
       position: relative;
       overflow: hidden;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-      transform-style: preserve-3d;
     }
 
     .hero-header::before {
@@ -164,7 +182,7 @@
 
     @keyframes floatOrb {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-25px, 20px, 30px) scale(1.12); }
+      100% { transform: translate3d(-25px, 20px, 0) scale(1.12); }
     }
 
     .project-title {
@@ -407,7 +425,7 @@
       right: 12px;
       max-width: 720px;
       margin: 0 auto;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--card-border);
@@ -419,7 +437,7 @@
       z-index: 1000;
     }
     body.dark-mode .bottom-nav {
-      background: rgba(18, 23, 38, 0.88) !important;
+      background: rgba(18, 23, 38, 0.9) !important;
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 15px rgba(183, 28, 28, 0.2);
     }
     .nav-item-btn {
@@ -481,20 +499,12 @@
     // إعدادات التخزين السحابي للفيديوهات المضغوطة (جاهزة للتفعيل الفوري)
     // =========================================================================
     const VIDEO_UPLOAD_CONFIG = {
-      // الخيارات المتاحة:
-      // 'base64'           -> الحفظ المباشر داخل قاعدة البيانات الحالية (يعمل فوراً بدون مفاتيح إضافية)
-      // 'firebase_storage' -> الرفع إلى Firebase Storage والحصول على رابط مباشر
-      // 'cloudinary'       -> الرفع إلى Cloudinary والحصول على رابط CDN سريع
-      provider: 'base64',
-
-      // إعدادات Cloudinary (في حال اختيار 'cloudinary'):
+      provider: 'base64', // 'base64' | 'firebase_storage' | 'cloudinary'
       cloudinaryCloudName: 'YOUR_CLOUD_NAME',
       cloudinaryUploadPreset: 'YOUR_UNSIGNED_UPLOAD_PRESET',
-
-      // إعدادات ضغط الفيديو داخل المتصفح:
-      maxWidth: 854,          // أقصى عرض للفيديو (480p عريض) لتقليل الحجم مع الحفاظ على الوضوح
-      maxHeight: 480,         // أقصى ارتفاع للفيديو
-      videoBitsPerSecond: 750000 // معدل البت 750 Kbps (توازن مثالي بين الجودة وصغر الحجم)
+      maxWidth: 854,
+      maxHeight: 480,
+      videoBitsPerSecond: 750000
     };
 
     const firebaseConfig = {
@@ -554,10 +564,10 @@
   <!-- Action Controls -->
   <div class="container my-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
     <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-sm btn-outline-secondary btn-3d px-3 bg-white" onclick="toggleDarkMode()">
+      <button type="button" class="btn btn-sm btn-outline-secondary btn-3d px-3 bg-white" onclick="toggleDarkMode()">
         <i class="fa-solid fa-moon me-1"></i> المظهر
       </button>
-      <button class="btn btn-sm btn-primary btn-3d px-3" onclick="openUnifiedLoginModal()">
+      <button type="button" class="btn btn-sm btn-primary btn-3d px-3" data-bs-toggle="modal" data-bs-target="#unifiedLoginModal" onclick="openUnifiedLoginModal()">
         <i class="fa-solid fa-right-to-bracket me-1"></i> تسجيل الدخول
       </button>
     </div>
@@ -572,7 +582,7 @@
           <span class="fw-bold small">مرحباً بك: <span id="loggedInMemberName" class="text-primary">---</span> (<span id="loggedInRoleBadge" class="badge bg-primary">---</span>)</span>
         </div>
       </div>
-      <button class="btn btn-sm btn-outline-danger py-0 px-3 small rounded-pill fw-bold" onclick="logoutMember()">تسجيل الخروج</button>
+      <button type="button" class="btn btn-sm btn-outline-danger py-0 px-3 small rounded-pill fw-bold" onclick="logoutMember()">تسجيل الخروج</button>
     </div>
   </div>
 
@@ -587,26 +597,26 @@
     <div id="adminPanel" class="card glass-card-3d p-3 mb-4 d-none border-primary">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="text-primary fw-bold m-0"><i class="fa-solid fa-sliders me-1"></i>لوحة التحكم والإدارة</h6>
-        <button class="btn btn-sm btn-outline-danger btn-3d px-3" onclick="logoutAdmin()">إغلاق اللوحة</button>
+        <button type="button" class="btn btn-sm btn-outline-danger btn-3d px-3" onclick="logoutAdmin()">إغلاق اللوحة</button>
       </div>
 
       <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto small" id="adminTabsList">
-        <li class="nav-item"><button class="nav-link active fw-bold" onclick="switchAdminTab('publish')">نشر خبر / تكليف</button></li>
-        <li class="nav-item"><button class="nav-link fw-bold text-warning" onclick="switchAdminTab('pending')"><i class="fa-solid fa-bell me-1"></i>مراجعة تقارير الزوار</button></li>
-        <li class="nav-item"><button class="nav-link fw-bold text-dark" onclick="switchAdminTab('manageNews')"><i class="fa-solid fa-pen-to-square me-1"></i>إدارة وتعديل الأخبار</button></li>
+        <li class="nav-item"><button type="button" class="nav-link active fw-bold" onclick="switchAdminTab('publish')">نشر خبر / تكليف</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-warning" onclick="switchAdminTab('pending')"><i class="fa-solid fa-bell me-1"></i>مراجعة تقارير الزوار</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-dark" onclick="switchAdminTab('manageNews')"><i class="fa-solid fa-pen-to-square me-1"></i>إدارة وتعديل الأخبار</button></li>
         
         <!-- ظهور خاص بأستاذ المادة والمطور لنشر المكتبة والبودكاست -->
-        <li class="nav-item pub-auth-tab"><button class="nav-link fw-bold text-danger" onclick="switchAdminTab('pdflib')">مكتبة PDF</button></li>
-        <li class="nav-item pub-auth-tab"><button class="nav-link fw-bold text-primary" onclick="switchAdminTab('podcast')"><i class="fa-solid fa-podcast me-1"></i>إدارة البودكاست</button></li>
+        <li class="nav-item pub-auth-tab"><button type="button" class="nav-link fw-bold text-danger" onclick="switchAdminTab('pdflib')">مكتبة PDF</button></li>
+        <li class="nav-item pub-auth-tab"><button type="button" class="nav-link fw-bold text-primary" onclick="switchAdminTab('podcast')"><i class="fa-solid fa-podcast me-1"></i>إدارة البودكاست</button></li>
 
-        <li class="nav-item"><button class="nav-link fw-bold text-primary" onclick="switchAdminTab('categories')">الأقسام</button></li>
-        <li class="nav-item"><button class="nav-link fw-bold text-success" onclick="switchAdminTab('team')">الأعضاء</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-primary" onclick="switchAdminTab('categories')">الأقسام</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-success" onclick="switchAdminTab('team')">الأعضاء</button></li>
         
         <!-- تبويبات تظهر حصرياً للمطور -->
-        <li class="nav-item dev-only-tab"><button class="nav-link fw-bold text-danger" onclick="switchAdminTab('control')"><i class="fa-solid fa-palette me-1"></i>تحكم الواجهة والألوان</button></li>
-        <li class="nav-item dev-only-tab"><button class="nav-link fw-bold text-warning" onclick="switchAdminTab('profaccount')">أكونت أستاذ المادة</button></li>
-        <li class="nav-item dev-only-tab"><button class="nav-link fw-bold text-info" onclick="switchAdminTab('devaccount')"><i class="fa-solid fa-code me-1"></i>أكونت المطور</button></li>
-        <li class="nav-item"><button class="nav-link fw-bold text-secondary" onclick="switchAdminTab('about')">إدارة المنصة</button></li>
+        <li class="nav-item dev-only-tab"><button type="button" class="nav-link fw-bold text-danger" onclick="switchAdminTab('control')"><i class="fa-solid fa-palette me-1"></i>تحكم الواجهة والألوان</button></li>
+        <li class="nav-item dev-only-tab"><button type="button" class="nav-link fw-bold text-warning" onclick="switchAdminTab('profaccount')">أكونت أستاذ المادة</button></li>
+        <li class="nav-item dev-only-tab"><button type="button" class="nav-link fw-bold text-info" onclick="switchAdminTab('devaccount')"><i class="fa-solid fa-code me-1"></i>أكونت المطور</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-secondary" onclick="switchAdminTab('about')">إدارة المنصة</button></li>
       </ul>
 
       <!-- Publish Tab -->
@@ -1026,7 +1036,7 @@
   <!-- Full News Reader Modal -->
   <div class="modal fade" id="fullNewsModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-      <div class="modal-content glass-card-3d border-0">
+      <div class="modal-content border-0">
         <div class="modal-header border-0 pb-0">
           <div class="d-flex gap-2">
             <span class="badge bg-warning text-dark fw-bold px-3 py-1" id="modalCategory">القسم</span>
@@ -1056,7 +1066,7 @@
   <!-- Unified Login Modal -->
   <div class="modal fade" id="unifiedLoginModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content glass-card-3d border-0 p-3">
+      <div class="modal-content border-0 p-3">
         <div class="modal-header border-0 p-0 mb-3">
           <h6 class="modal-header-title fw-bold text-dark m-0">تسجيل الدخول</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -1070,7 +1080,7 @@
           <input type="text" id="loginUsernameInput" class="form-control form-control-sm mb-2" placeholder="اسم المستخدم">
           <input type="password" id="loginPasswordInput" class="form-control form-control-sm mb-2" placeholder="كلمة المرور">
           <input type="password" id="loginSecretIdInput" class="form-control form-control-sm mb-3 border-danger" placeholder="كود التحقق / سري (ID)">
-          <button class="btn btn-sm btn-primary btn-3d w-100 fw-bold" onclick="executeLogin()">دخول</button>
+          <button type="button" class="btn btn-sm btn-primary btn-3d w-100 fw-bold" onclick="executeLogin()">دخول</button>
         </div>
       </div>
     </div>
@@ -1079,7 +1089,7 @@
   <!-- Image Zoom Modal -->
   <div class="modal fade" id="imageZoomModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-xl">
-      <div class="modal-content bg-transparent border-0">
+      <div class="modal-content bg-transparent border-0 shadow-none" style="background: transparent !important; backdrop-filter: none !important; box-shadow: none !important;">
         <div class="modal-body p-0 text-center position-relative">
           <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal"></button>
           <img id="zoomedImageDisplay" src="" class="img-fluid rounded-4 shadow-lg" style="max-height: 85vh; object-fit: contain;">
@@ -1119,96 +1129,99 @@
     // 1. محرك الخلفية ثلاثية الأبعاد (Lightweight 3D Interactive Canvas)
     // =========================================================================
     function init3DBackground() {
-      const canvas = document.getElementById('bg3dCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      let width = canvas.width = window.innerWidth;
-      let height = canvas.height = window.innerHeight;
-      let mouse = { x: width / 2, y: height / 2 };
+      try {
+        const canvas = document.getElementById('bg3dCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        let mouse = { x: width / 2, y: height / 2 };
 
-      const isMobile = width < 768;
-      const particleCount = isMobile ? 28 : 55;
-      const particles = [];
+        const isMobile = width < 768;
+        const particleCount = isMobile ? 28 : 55;
+        const particles = [];
 
-      for (let i = 0; i < particleCount; i++) {
-        particles.push({
-          x: (Math.random() - 0.5) * width * 1.5,
-          y: (Math.random() - 0.5) * height * 1.5,
-          z: Math.random() * 800 + 100,
-          vz: -(Math.random() * 0.8 + 0.3),
-          size: Math.random() * 3 + 1.5,
-          isAccent: Math.random() > 0.72
+        for (let i = 0; i < particleCount; i++) {
+          particles.push({
+            x: (Math.random() - 0.5) * width * 1.5,
+            y: (Math.random() - 0.5) * height * 1.5,
+            z: Math.random() * 800 + 100,
+            vz: -(Math.random() * 0.8 + 0.3),
+            size: Math.random() * 3 + 1.5,
+            isAccent: Math.random() > 0.72
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
         });
-      }
 
-      window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      });
+        window.addEventListener('mousemove', (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        }, { passive: true });
 
-      window.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-      }, { passive: true });
+        function animate() {
+          ctx.clearRect(0, 0, width, height);
+          const isDark = document.body.classList.contains('dark-mode');
+          const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-orange').trim() || '#b71c1c';
 
-      function animate() {
-        ctx.clearRect(0, 0, width, height);
-        const isDark = document.body.classList.contains('dark-mode');
-        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-orange').trim() || '#b71c1c';
+          const cx = width / 2 + (mouse.x - width / 2) * 0.06;
+          const cy = height / 2 + (mouse.y - height / 2) * 0.06;
+          const fov = 450;
 
-        const cx = width / 2 + (mouse.x - width / 2) * 0.06;
-        const cy = height / 2 + (mouse.y - height / 2) * 0.06;
-        const fov = 450;
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.z += p.vz;
+            if (p.z <= 20) {
+              p.z = 900;
+              p.x = (Math.random() - 0.5) * width * 1.5;
+              p.y = (Math.random() - 0.5) * height * 1.5;
+            }
 
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.z += p.vz;
-          if (p.z <= 20) {
-            p.z = 900;
-            p.x = (Math.random() - 0.5) * width * 1.5;
-            p.y = (Math.random() - 0.5) * height * 1.5;
-          }
+            const scale = fov / p.z;
+            const x2d = cx + p.x * scale;
+            const y2d = cy + p.y * scale;
+            const radius = Math.max(0.5, p.size * scale);
+            const alpha = Math.min(0.75, (900 - p.z) / 800);
 
-          const scale = fov / p.z;
-          const x2d = cx + p.x * scale;
-          const y2d = cy + p.y * scale;
-          const radius = Math.max(0.5, p.size * scale);
-          const alpha = Math.min(0.75, (900 - p.z) / 800);
+            ctx.beginPath();
+            ctx.arc(x2d, y2d, radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.isAccent
+              ? primaryColor
+              : (isDark ? `rgba(148, 163, 184, ${alpha * 0.45})` : `rgba(100, 116, 139, ${alpha * 0.35})`);
+            ctx.fill();
 
-          ctx.beginPath();
-          ctx.arc(x2d, y2d, radius, 0, Math.PI * 2);
-          ctx.fillStyle = p.isAccent
-            ? primaryColor
-            : (isDark ? `rgba(148, 163, 184, ${alpha * 0.45})` : `rgba(100, 116, 139, ${alpha * 0.35})`);
-          ctx.fill();
-
-          // Connect nearby 3D nodes on desktop for depth mesh
-          if (!isMobile) {
-            for (let j = i + 1; j < particles.length; j++) {
-              const p2 = particles[j];
-              const dx = p.x - p2.x;
-              const dy = p.y - p2.y;
-              const dz = p.z - p2.z;
-              const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-              if (dist < 180) {
-                const scale2 = fov / p2.z;
-                const x2d2 = cx + p2.x * scale2;
-                const y2d2 = cy + p2.y * scale2;
-                ctx.beginPath();
-                ctx.moveTo(x2d, y2d);
-                ctx.lineTo(x2d2, y2d2);
-                ctx.strokeStyle = isDark
-                  ? `rgba(255, 255, 255, ${(1 - dist / 180) * 0.08})`
-                  : `rgba(18, 22, 36, ${(1 - dist / 180) * 0.07})`;
-                ctx.lineWidth = 0.8;
-                ctx.stroke();
+            if (!isMobile) {
+              for (let j = i + 1; j < particles.length; j++) {
+                const p2 = particles[j];
+                const dx = p.x - p2.x;
+                const dy = p.y - p2.y;
+                const dz = p.z - p2.z;
+                const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (dist < 180) {
+                  const scale2 = fov / p2.z;
+                  const x2d2 = cx + p2.x * scale2;
+                  const y2d2 = cy + p2.y * scale2;
+                  ctx.beginPath();
+                  ctx.moveTo(x2d, y2d);
+                  ctx.lineTo(x2d2, y2d2);
+                  ctx.strokeStyle = isDark
+                    ? `rgba(255, 255, 255, ${(1 - dist / 180) * 0.08})`
+                    : `rgba(18, 22, 36, ${(1 - dist / 180) * 0.07})`;
+                  ctx.lineWidth = 0.8;
+                  ctx.stroke();
+                }
               }
             }
           }
+          requestAnimationFrame(animate);
         }
-        requestAnimationFrame(animate);
+        animate();
+      } catch (e) {
+        console.warn("3D Canvas skipped:", e);
       }
-      animate();
     }
 
     function applyVanillaTilt() {
@@ -1326,7 +1339,6 @@
             targetWidth = Math.round(targetWidth * ratio);
             targetHeight = Math.round(targetHeight * ratio);
           }
-          // Ensure even dimensions for video encoders
           targetWidth = targetWidth % 2 === 0 ? targetWidth : targetWidth - 1;
           targetHeight = targetHeight % 2 === 0 ? targetHeight : targetHeight - 1;
 
@@ -1338,7 +1350,6 @@
           const canvasStream = canvas.captureStream(24);
           let combinedStream = canvasStream;
 
-          // Capture audio track if supported
           try {
             const videoStream = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
             if (videoStream && videoStream.getAudioTracks().length > 0) {
@@ -1347,9 +1358,7 @@
                 ...videoStream.getAudioTracks()
               ]);
             }
-          } catch (err) {
-            // Fallback to video-only stream if audio capture is restricted
-          }
+          } catch (err) {}
 
           const mimeTypes = [
             'video/webm;codecs=vp9,opus',
@@ -1406,7 +1415,6 @@
             }
           };
 
-          // Speed up playback slightly if supported for faster compression
           video.playbackRate = 1.5;
           video.play().catch(err => {
             URL.revokeObjectURL(objectUrl);
@@ -1438,10 +1446,9 @@
 
       try {
         let finalBlob = file;
-        // Compress if larger than 1.5 MB
         if (file.size > 1.5 * 1024 * 1024 && typeof MediaRecorder !== 'undefined') {
           const compressed = await compressVideoInBrowser(file, (pct) => {
-            const scaledPct = Math.round(pct * 0.8); // 0% to 80% for compression
+            const scaledPct = Math.round(pct * 0.8);
             progressBar.style.width = scaledPct + '%';
             percentText.innerText = scaledPct + '%';
           });
@@ -1475,7 +1482,6 @@
           await storageRef.put(finalBlob);
           finalUrlOrBase64 = await storageRef.getDownloadURL();
         } else {
-          // Default Base64 mode (zero-regression with existing Realtime Database setup)
           if (finalBlob.size > 45 * 1024 * 1024) {
             throw new Error('حجم الفيديو بعد الضغط ما زال يتجاوز 45 ميجابايت.');
           }
@@ -1504,7 +1510,6 @@
       } catch (err) {
         console.error(err);
         statusText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger me-1"></i>تعذر الضغط التلقائي، جاري التحويل المباشر...`;
-        // Fallback to direct Base64 if MediaRecorder fails on an exotic codec
         const reader = new FileReader();
         reader.onload = function (e) {
           document.getElementById(targetInputId).value = e.target.result;
@@ -1523,9 +1528,9 @@
       init3DBackground();
       setupDragAndDropZones();
 
-      fullNewsModalInstance = new bootstrap.Modal(document.getElementById('fullNewsModal'));
-      imageZoomModalInstance = new bootstrap.Modal(document.getElementById('imageZoomModal'));
-      unifiedLoginModalInstance = new bootstrap.Modal(document.getElementById('unifiedLoginModal'));
+      fullNewsModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('fullNewsModal'));
+      imageZoomModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('imageZoomModal'));
+      unifiedLoginModalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('unifiedLoginModal'));
 
       listenToCategories();
       listenToFirebaseNews();
@@ -1544,7 +1549,7 @@
     function openZoomImage(src) {
       if (!src) return;
       document.getElementById('zoomedImageDisplay').src = src;
-      imageZoomModalInstance.show();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('imageZoomModal')).show();
     }
 
     function showReporterSection() { document.getElementById('reporterSection').scrollIntoView({ behavior: 'smooth' }); }
@@ -1554,7 +1559,13 @@
     function scrollToPodcast() { document.getElementById('podcastSection').scrollIntoView({ behavior: 'smooth' }); }
     function showMainFeedView() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
-    function openUnifiedLoginModal() { unifiedLoginModalInstance.show(); }
+    function openUnifiedLoginModal() {
+      const modalEl = document.getElementById('unifiedLoginModal');
+      if (modalEl) {
+        unifiedLoginModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+        unifiedLoginModalInstance.show();
+      }
+    }
 
     function convertFileToBase64(fileInput, targetInputId, maxMb = 50) {
       const file = fileInput.files[0];
@@ -1600,7 +1611,7 @@
       container.appendChild(div);
     }
 
-    // UI Customization Settings (اللون والأشكال بالكامل من المطور)
+    // UI Customization Settings
     function listenToUiCustomization() {
       db.ref('settings/uiCustomization').on('value', snap => {
         if(snap.exists()) {
@@ -1651,7 +1662,7 @@
       const container = document.getElementById('categoryContainer');
       if (container) {
         container.innerHTML = siteCategories.map(cat => `
-          <button class="category-btn ${cat === currentCategoryFilter ? 'active' : ''}" onclick="filterCategory('${cat}')">${cat}</button>
+          <button type="button" class="category-btn ${cat === currentCategoryFilter ? 'active' : ''}" onclick="filterCategory('${cat}')">${cat}</button>
         `).join('');
       }
     }
@@ -1708,14 +1719,14 @@
         <div class="d-flex justify-content-between align-items-center p-1 border-bottom">
           <span class="small fw-bold">${rawCategoriesData[k]}</span>
           <div>
-            <button class="btn btn-sm btn-outline-primary py-0 px-1 me-1" onclick="editCategory('${k}', '${rawCategoriesData[k]}')"><i class="fa-solid fa-pen"></i></button>
-            <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('categories/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1 me-1" onclick="editCategory('${k}', '${rawCategoriesData[k]}')"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('categories/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
       `).join('');
     }
 
-    // PDF Library (المطور وأستاذ المادة فقط)
+    // PDF Library
     function listenToPdfLibrary() {
       db.ref('pdfLibrary').on('value', snap => {
         pdfLibraryData = snap.val() || {};
@@ -1770,13 +1781,13 @@
         return `
           <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
             <span class="small fw-bold"><i class="fa-solid fa-file-pdf text-danger me-1"></i>${item.title}</span>
-            <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('pdfLibrary/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('pdfLibrary/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
           </div>
         `;
       }).join('');
     }
 
-    // Podcast (المطور وأستاذ المادة فقط)
+    // Podcast
     function listenToPodcast() {
       db.ref('podcasts').on('value', snap => {
         podcastData = snap.val() || {};
@@ -1881,8 +1892,8 @@
           <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
             <span class="small fw-bold"><i class="fa-solid fa-podcast text-primary me-1"></i>${item.title} (${item.author})</span>
             <div>
-              <button class="btn btn-sm btn-outline-primary py-0 px-1 me-1" onclick="editPodcast('${k}')"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('podcasts/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1 me-1" onclick="editPodcast('${k}')"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('podcasts/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
         `;
@@ -1959,8 +1970,8 @@
               <span class="fw-bold small">${item.title}</span> <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">${item.author}</span>
             </div>
             <div class="d-flex gap-1">
-              <button class="btn btn-sm btn-success py-0 px-2 fw-bold" onclick="approveVisitorNews('${k}')">موافقة ونشر</button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('pendingNews/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-success py-0 px-2 fw-bold" onclick="approveVisitorNews('${k}')">موافقة ونشر</button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('pendingNews/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
         `;
@@ -1989,8 +2000,8 @@
               <span class="fw-bold small">${item.title}</span> <span class="badge bg-secondary" style="font-size: 0.65rem;">${item.genre || 'خبر'}</span>
             </div>
             <div class="d-flex gap-1">
-              <button class="btn btn-sm btn-outline-primary py-0 px-1" onclick="editNewsItem('${k}')"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('news/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" onclick="editNewsItem('${k}')"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('news/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
         `;
@@ -2070,7 +2081,7 @@
       document.getElementById('modalBody').innerHTML = bodyHtml;
       document.getElementById('modalExtraImagesContainer').innerHTML = extraImgsHtml;
 
-      fullNewsModalInstance.show();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('fullNewsModal')).show();
     }
 
     function handleNewsSubmit(e) {
@@ -2192,8 +2203,8 @@
               <span class="fw-bold small">${m.name}</span> <span class="badge bg-secondary" style="font-size:0.65rem;">${m.role}</span>
             </div>
             <div>
-              <button class="btn btn-sm btn-outline-primary py-0 px-1" onclick="editTeamMember('${k}')"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('teamMembers/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1" onclick="editTeamMember('${k}')"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('teamMembers/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
             </div>
           </div>
         `;
@@ -2323,7 +2334,7 @@
       }).then(() => alert("تم حفظ بيانات المنصة بنجاح!"));
     }
 
-    // Login & Permissions (تخصيص الصلاحيات للمطور وأستاذ المادة)
+    // Login & Permissions
     function executeLogin() {
       const role = document.getElementById('loginRoleSelector').value;
       const username = document.getElementById('loginUsernameInput').value.trim();
@@ -2343,7 +2354,7 @@
         db.ref('settings/professorAccount').once('value', snap => {
           const p = snap.val() || { username: 'professor', password: '123', secretId: '7777', name: 'أستاذ المادة' };
           if (p.username === username && p.password === pass && p.secretId === secretId) {
-            grantAccess(p.name, "أستاذ المادة", false, true); // أستاذ المادة لديه صلاحية نشر المكتبة والبودكاست
+            grantAccess(p.name, "أستاذ المادة", false, true);
           } else {
             alert("بيانات أستاذ المادة أو كود التحقق غير صحيحة!");
           }
@@ -2370,7 +2381,7 @@
             if (found.section === 'admin' || found.section === 'supervisors') {
               grantAccess(found.name, found.role, false, false);
             } else {
-              unifiedLoginModalInstance.hide();
+              bootstrap.Modal.getOrCreateInstance(document.getElementById('unifiedLoginModal')).hide();
               alert(`أهلاً بك ${found.name}`);
             }
           } else {
@@ -2392,7 +2403,6 @@
       const pubAuthTabs = document.querySelectorAll('.pub-auth-tab');
       const pubAuthContents = document.querySelectorAll('.pub-auth-content');
 
-      // إظهار تبويبات المطور فقط
       if (isDeveloper) {
         devTabs.forEach(el => el.classList.remove('d-none'));
       } else {
@@ -2400,7 +2410,6 @@
         devContents.forEach(el => el.classList.add('d-none'));
       }
 
-      // إظهار تبويبات نشر المكتبة والبودكاست للمطور وأستاذ المادة
       if (canPublishLibraryAndPodcast) {
         pubAuthTabs.forEach(el => el.classList.remove('d-none'));
       } else {
@@ -2408,7 +2417,7 @@
         pubAuthContents.forEach(el => el.classList.add('d-none'));
       }
 
-      unifiedLoginModalInstance.hide();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('unifiedLoginModal')).hide();
       alert(`مرحباً بك يا ${name} (${role})`);
     }
 
