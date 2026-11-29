@@ -369,6 +369,45 @@
       opacity: 0.85;
     }
 
+    /* Posters & Ads Cards */
+    .poster-card {
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .poster-media-box {
+      position: relative;
+      background: #0f1422;
+      min-height: 220px;
+      max-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .poster-media-box img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      cursor: zoom-in;
+      transition: transform 0.4s ease;
+    }
+    .poster-card:hover .poster-media-box img {
+      transform: scale(1.04);
+    }
+    .poster-media-box video {
+      width: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      background: #000;
+    }
+
     /* Rich Editor */
     .rich-editor {
       min-height: 120px;
@@ -423,7 +462,7 @@
       bottom: 12px;
       left: 12px;
       right: 12px;
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(18px);
@@ -444,11 +483,11 @@
       text-align: center;
       color: #666;
       text-decoration: none;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
-      padding: 2px 6px;
+      padding: 2px 5px;
     }
     .nav-item-btn:hover {
       transform: translateY(-4px);
@@ -457,7 +496,7 @@
       color: var(--primary-orange);
     }
     .nav-item-btn i {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       display: block;
       margin-bottom: 3px;
     }
@@ -535,6 +574,7 @@
     </div>
     <div class="d-flex gap-3 fs-5 align-items-center">
       <a href="https://wa.me/201551730117" target="_blank" class="text-white text-decoration-none" title="تواصل معنا واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="#postersSection" class="text-white text-decoration-none" title="بوسترات وإعلانات الأزمات" onclick="scrollToPostersSection(); return false;"><i class="fa-solid fa-photo-film"></i></a>
       <a href="#reporterSection" class="text-white text-decoration-none" title="رفع تكليف" onclick="showReporterSection(); return false;"><i class="fa-solid fa-paper-plane"></i></a>
       <a href="#pdfLibrarySection" class="text-white text-decoration-none" title="المكتبة" onclick="scrollToPdfLibrary(); return false;"><i class="fa-solid fa-book-bookmark"></i></a>
       <a href="#podcastSection" class="text-white text-decoration-none" title="البودكاست" onclick="scrollToPodcast(); return false;"><i class="fa-solid fa-podcast"></i></a>
@@ -586,7 +626,7 @@
     </div>
   </div>
 
-  <!-- Dynamic Categories -->
+  <!-- Dynamic Categories (الأزمات والأقسام) -->
   <div class="container mb-3">
     <div class="d-flex gap-2 overflow-auto py-2 px-1" id="categoryContainer"></div>
   </div>
@@ -602,6 +642,7 @@
 
       <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto small" id="adminTabsList">
         <li class="nav-item"><button type="button" class="nav-link active fw-bold" onclick="switchAdminTab('publish')">نشر خبر / تكليف</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-info" onclick="switchAdminTab('posters')"><i class="fa-solid fa-photo-film me-1"></i>بوسترات وإعلانات</button></li>
         <li class="nav-item"><button type="button" class="nav-link fw-bold text-warning" onclick="switchAdminTab('pending')"><i class="fa-solid fa-bell me-1"></i>مراجعة تقارير الزوار</button></li>
         <li class="nav-item"><button type="button" class="nav-link fw-bold text-dark" onclick="switchAdminTab('manageNews')"><i class="fa-solid fa-pen-to-square me-1"></i>إدارة وتعديل الأخبار</button></li>
         
@@ -609,7 +650,7 @@
         <li class="nav-item pub-auth-tab"><button type="button" class="nav-link fw-bold text-danger" onclick="switchAdminTab('pdflib')">مكتبة PDF</button></li>
         <li class="nav-item pub-auth-tab"><button type="button" class="nav-link fw-bold text-primary" onclick="switchAdminTab('podcast')"><i class="fa-solid fa-podcast me-1"></i>إدارة البودكاست</button></li>
 
-        <li class="nav-item"><button type="button" class="nav-link fw-bold text-primary" onclick="switchAdminTab('categories')">الأقسام</button></li>
+        <li class="nav-item"><button type="button" class="nav-link fw-bold text-primary" onclick="switchAdminTab('categories')">الأزمات / الأقسام</button></li>
         <li class="nav-item"><button type="button" class="nav-link fw-bold text-success" onclick="switchAdminTab('team')">الأعضاء</button></li>
         
         <!-- تبويبات تظهر حصرياً للمطور -->
@@ -633,7 +674,7 @@
               <input type="color" id="newsTitleColor" class="form-control form-control-color w-100" value="#d32f2f">
             </div>
             <div class="col-md-3 col-6">
-              <label class="form-label small fw-bold">القسم:</label>
+              <label class="form-label small fw-bold">القسم / الأزمة:</label>
               <select id="newsCategory" class="form-select form-select-sm dynamic-category-select"></select>
             </div>
             <div class="col-md-3">
@@ -710,6 +751,61 @@
             <button type="button" class="btn btn-sm btn-secondary btn-3d fw-bold d-none" id="cancelNewsEditBtn" onclick="resetNewsForm()">إلغاء التعديل</button>
           </div>
         </form>
+      </div>
+
+      <!-- Posters & Ads Tab (بوسترات وإعلانات لكل أزمة بدون أخبار) -->
+      <div id="adminTabPosters" class="d-none">
+        <form id="posterForm" onsubmit="handleSavePoster(event)" class="p-3 bg-light rounded border mb-3">
+          <input type="hidden" id="editingPosterKey" value="">
+          <h6 class="fw-bold small text-info mb-3"><i class="fa-solid fa-photo-film me-1"></i>إضافة بوستر أو إعلان توعوي للأزمة (صور وفيديو فقط بدون خبر):</h6>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-danger">اختر الأزمة / القسم الخاص به:</label>
+              <select id="posterCategory" class="form-select form-select-sm dynamic-category-select fw-bold border-info" required></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">نوع العمل:</label>
+              <select id="posterType" class="form-select form-select-sm fw-bold">
+                <option value="بوستر توعوي">بوستر توعوي (صورة)</option>
+                <option value="إعلان توعوي">إعلان توعوي (فيديو)</option>
+                <option value="بوستر وإعلان">بوستر + فيديو إعلاني</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-success"><i class="fa-solid fa-user-check me-1"></i>مَن عمله / فريق التنفيذ:</label>
+              <input type="text" id="posterCreator" class="form-control form-control-sm border-success" placeholder="اكتب اسم الطالب أو فريق العمل..." required>
+            </div>
+
+            <div class="col-md-6 mt-2">
+              <label class="form-label small fw-bold"><i class="fa-solid fa-image me-1 text-primary"></i>رفع صورة البوستر:</label>
+              <input type="file" id="posterImageInput" class="form-control form-control-sm" accept="image/*" onchange="convertFileToBase64(this, 'posterImageUrl', 7, 'posterImgStatus', 'posterSubmitBtn')">
+              <input type="hidden" id="posterImageUrl">
+              <div id="posterImgStatus" class="small mt-1 fw-bold"></div>
+            </div>
+
+            <div class="col-md-6 mt-2">
+              <label class="form-label small fw-bold"><i class="fa-solid fa-video me-1 text-danger"></i>رفع فيديو الإعلان (ضغط تلقائي ذكي):</label>
+              <input type="file" id="posterVideoInput" class="form-control form-control-sm" accept="video/*" onchange="handleSmartVideoInput(this, 'posterVideoUrl', 'posterVideoProgressWrap')">
+              <input type="hidden" id="posterVideoUrl">
+              <div id="posterVideoProgressWrap" class="d-none mt-2">
+                <div class="d-flex justify-content-between small fw-bold mb-1">
+                  <span class="video-status-text text-primary"><i class="fa-solid fa-gear fa-spin me-1"></i>جاري ضغط الفيديو...</span>
+                  <span class="video-percent-text">0%</span>
+                </div>
+                <div class="progress" style="height: 8px; border-radius: 10px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated bg-info video-progress-bar" style="width: 0%"></div>
+                </div>
+                <div class="compression-stats-box d-none video-stats-text"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" id="posterSubmitBtn" class="btn btn-sm btn-info btn-3d text-white fw-bold px-4">نشر البوستر / الإعلان</button>
+            <button type="button" id="posterCancelBtn" class="btn btn-sm btn-secondary btn-3d fw-bold d-none" onclick="resetPosterForm()">إلغاء التعديل</button>
+          </div>
+        </form>
+        <div id="adminPostersList" class="p-2 bg-white rounded border"></div>
       </div>
 
       <!-- Pending Visitor Reports Tab -->
@@ -807,12 +903,12 @@
 
       <!-- Categories Tab -->
       <div id="adminTabCategories" class="d-none">
-        <h6 class="fw-bold small text-primary mb-3">إدارة وتعديل أقسام الأزمات:</h6>
+        <h6 class="fw-bold small text-primary mb-3">إدارة وتعديل الأزمات والأقسام (مثل: أزمة إدمان الألعاب الإلكترونية ومقاطع الريلز):</h6>
         <form onsubmit="handleAddOrUpdateCategory(event)" class="row g-2 mb-3 bg-light p-2 rounded border">
           <input type="hidden" id="editingCategoryKey" value="">
-          <div class="col-md-8 col-7"><input type="text" id="newCategoryInput" class="form-control form-control-sm" placeholder="اسم القسم..." required></div>
+          <div class="col-md-8 col-7"><input type="text" id="newCategoryInput" class="form-control form-control-sm" placeholder="اسم الأزمة أو القسم..." required></div>
           <div class="col-md-4 col-5">
-            <button type="submit" class="btn btn-sm btn-success btn-3d fw-bold w-100" id="categorySubmitBtn">إضافة قسم</button>
+            <button type="submit" class="btn btn-sm btn-success btn-3d fw-bold w-100" id="categorySubmitBtn">إضافة قسم / أزمة</button>
           </div>
         </form>
         <div id="adminCategoriesList" class="p-2 bg-white rounded border"></div>
@@ -924,6 +1020,20 @@
     </div>
     <div id="newsFeed">
       <div class="text-center py-4 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i> جاري التحميل...</div>
+    </div>
+
+    <!-- Posters & Ads Section (بوسترات وإعلانات الأزمات مرتبطة بالقسم المختار) -->
+    <div id="postersSection" class="card glass-card-3d p-4 my-4 border-info">
+      <div class="text-center mb-3">
+        <span class="badge bg-info text-dark px-3 py-1 rounded-pill small mb-2 shadow-sm">الحملات البصرية والمرئية</span>
+        <h5 class="fw-bold text-dark m-0">
+          <i class="fa-solid fa-photo-film text-info me-1"></i>بوسترات وإعلانات الأزمة
+          <span id="postersFilterLabel" class="badge bg-danger ms-1 small">الكل</span>
+        </h5>
+      </div>
+      <div id="publicPostersContainer" class="row g-3">
+        <div class="text-center py-3 text-muted small"><i class="fa-solid fa-spinner fa-spin me-1"></i> جاري تحميل البوسترات والإعلانات...</div>
+      </div>
     </div>
 
     <!-- Reporter Submission Section -->
@@ -1115,6 +1225,7 @@
   <!-- Bottom Nav -->
   <div class="bottom-nav">
     <a href="#" class="nav-item-btn active" onclick="showMainFeedView(); return false;"><i class="fa-solid fa-house"></i>الرئيسية</a>
+    <a href="#postersSection" class="nav-item-btn text-info" onclick="scrollToPostersSection(); return false;"><i class="fa-solid fa-photo-film"></i>بوسترات</a>
     <a href="#reporterSection" class="nav-item-btn text-warning" onclick="showReporterSection(); return false;"><i class="fa-solid fa-file-arrow-up"></i>رفع تكليف</a>
     <a href="#pdfLibrarySection" class="nav-item-btn text-danger" onclick="scrollToPdfLibrary(); return false;"><i class="fa-solid fa-book-bookmark"></i>المكتبة</a>
     <a href="#podcastSection" class="nav-item-btn text-primary" onclick="scrollToPodcast(); return false;"><i class="fa-solid fa-podcast"></i>البودكاست</a>
@@ -1127,11 +1238,12 @@
   <script>
     let allNewsData = {};
     let pendingNewsData = {};
+    let postersData = {};
     let podcastData = {};
     let teamMembersData = {};
     let pdfLibraryData = {};
     let rawCategoriesData = {};
-    let siteCategories = ["الكل", "أخبار عاجلة", "تقارير الأزمة", "مقالات تحليلية", "تغطية ميدانية"];
+    let siteCategories = ["الكل", "أزمة إدمان الألعاب الإلكترونية ومقاطع الريلز", "أخبار عاجلة", "تقارير الأزمة", "مقالات تحليلية", "تغطية ميدانية"];
     let currentCategoryFilter = 'الكل';
     let currentLoggedInUser = null;
 
@@ -1528,7 +1640,7 @@
     }
 
     // =========================================================================
-    // 3. الوظائف الأساسية للمنصة (Zero Regression - مطابقة 100% للكود الأصلي)
+    // 3. الوظائف الأساسية للمنصة (Zero Regression + بوسترات وإعلانات الأزمات)
     // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
       init3DBackground();
@@ -1540,6 +1652,7 @@
 
       listenToCategories();
       listenToFirebaseNews();
+      listenToPosters();
       listenToPendingNews();
       listenToPodcast();
       listenToTeamMembers();
@@ -1558,6 +1671,7 @@
       bootstrap.Modal.getOrCreateInstance(document.getElementById('imageZoomModal')).show();
     }
 
+    function scrollToPostersSection() { document.getElementById('postersSection').scrollIntoView({ behavior: 'smooth' }); }
     function showReporterSection() { document.getElementById('reporterSection').scrollIntoView({ behavior: 'smooth' }); }
     function scrollToTeamSection() { document.getElementById('teamSection').scrollIntoView({ behavior: 'smooth' }); }
     function scrollToAboutSection() { document.getElementById('aboutSection').scrollIntoView({ behavior: 'smooth' }); }
@@ -1676,11 +1790,13 @@
       });
     }
 
-    // Categories
+    // Categories (الأزمات والأقسام)
     function listenToCategories() {
       db.ref('categories').on('value', (snapshot) => {
         rawCategoriesData = snapshot.val() || {};
-        let catList = snapshot.exists() ? Object.values(rawCategoriesData) : ["أخبار عاجلة", "تقارير الأزمة", "مقالات تحليلية"];
+        let catList = snapshot.exists()
+          ? Object.values(rawCategoriesData)
+          : ["أزمة إدمان الألعاب الإلكترونية ومقاطع الريلز", "أخبار عاجلة", "تقارير الأزمة", "مقالات تحليلية"];
         siteCategories = ["الكل", ...catList];
         renderCategoryButtons();
         updateCategoryDropdowns();
@@ -1700,13 +1816,16 @@
       const selects = document.querySelectorAll('.dynamic-category-select');
       const cats = siteCategories.filter(c => c !== 'الكل');
       selects.forEach(select => {
+        const prevVal = select.value;
         select.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prevVal && cats.includes(prevVal)) select.value = prevVal;
       });
     }
     function filterCategory(cat) {
       currentCategoryFilter = cat;
       renderCategoryButtons();
       renderNewsFeed();
+      renderPublicPosters();
     }
 
     function handleAddOrUpdateCategory(e) {
@@ -1717,12 +1836,12 @@
 
       if(editingKey) {
         db.ref('categories/' + editingKey).set(name).then(() => {
-          alert("تم تعديل القسم بنجاح!");
+          alert("تم تعديل القسم / الأزمة بنجاح!");
           resetCategoryForm();
         });
       } else {
         db.ref('categories').push(name).then(() => {
-          alert("تم إضافة القسم بنجاح!");
+          alert("تم إضافة الأزمة / القسم بنجاح!");
           document.getElementById('newCategoryInput').value = '';
         });
       }
@@ -1737,14 +1856,14 @@
     function resetCategoryForm() {
       document.getElementById('editingCategoryKey').value = '';
       document.getElementById('newCategoryInput').value = '';
-      document.getElementById('categorySubmitBtn').innerText = "إضافة قسم";
+      document.getElementById('categorySubmitBtn').innerText = "إضافة قسم / أزمة";
     }
 
     function renderAdminCategoriesList() {
       const container = document.getElementById('adminCategoriesList');
       if(!container) return;
       const keys = Object.keys(rawCategoriesData);
-      if(keys.length === 0) { container.innerHTML = '<span class="text-muted small">لا توجد أقسام.</span>'; return; }
+      if(keys.length === 0) { container.innerHTML = '<span class="text-muted small">لا توجد أقسام مضافة يدوياً بعد.</span>'; return; }
       container.innerHTML = keys.map(k => `
         <div class="d-flex justify-content-between align-items-center p-1 border-bottom">
           <span class="small fw-bold">${rawCategoriesData[k]}</span>
@@ -1754,6 +1873,162 @@
           </div>
         </div>
       `).join('');
+    }
+
+    // =========================================================================
+    // Posters & Ads (بوسترات وإعلانات لكل أزمة - صور وفيديو + مَن عمله فقط)
+    // =========================================================================
+    function listenToPosters() {
+      db.ref('crisisPosters').on('value', snap => {
+        postersData = snap.val() || {};
+        renderPublicPosters();
+        renderAdminPostersList();
+      });
+    }
+
+    function handleSavePoster(e) {
+      e.preventDefault();
+      const editingKey = document.getElementById('editingPosterKey').value;
+      const category = document.getElementById('posterCategory').value;
+      const posterType = document.getElementById('posterType').value;
+      const creator = document.getElementById('posterCreator').value.trim();
+      const imageUrl = document.getElementById('posterImageUrl').value;
+      const videoUrl = document.getElementById('posterVideoUrl').value;
+      const btn = document.getElementById('posterSubmitBtn');
+
+      if (!imageUrl && !videoUrl) {
+        alert("يرجى رفع صورة بوستر أو فيديو إعلاني (أو كليهما) قبل النشر!");
+        return;
+      }
+
+      const payload = {
+        category,
+        posterType,
+        creator,
+        imageUrl,
+        videoUrl,
+        createdAt: Date.now()
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>جاري الحفظ...';
+
+      const op = editingKey
+        ? db.ref('crisisPosters/' + editingKey).update(payload)
+        : db.ref('crisisPosters').push(payload);
+
+      op.then(() => {
+        alert(editingKey ? "تم تعديل البوستر / الإعلان بنجاح!" : "تم نشر البوستر / الإعلان للأزمة بنجاح!");
+        resetPosterForm();
+      }).catch(err => {
+        console.error(err);
+        alert("حدث خطأ أثناء الحفظ: " + err.message);
+      }).finally(() => {
+        btn.disabled = false;
+        btn.innerText = editingKey ? "تحديث البوستر / الإعلان" : "نشر البوستر / الإعلان";
+      });
+    }
+
+    function editPoster(k) {
+      const item = postersData[k];
+      if (!item) return;
+      document.getElementById('editingPosterKey').value = k;
+      document.getElementById('posterCategory').value = item.category || '';
+      document.getElementById('posterType').value = item.posterType || 'بوستر توعوي';
+      document.getElementById('posterCreator').value = item.creator || '';
+      document.getElementById('posterImageUrl').value = item.imageUrl || '';
+      document.getElementById('posterVideoUrl').value = item.videoUrl || '';
+      document.getElementById('posterSubmitBtn').innerText = "تحديث البوستر / الإعلان";
+      document.getElementById('posterCancelBtn').classList.remove('d-none');
+    }
+
+    function resetPosterForm() {
+      document.getElementById('posterForm').reset();
+      document.getElementById('editingPosterKey').value = '';
+      document.getElementById('posterImageUrl').value = '';
+      document.getElementById('posterVideoUrl').value = '';
+      document.getElementById('posterImgStatus').innerHTML = '';
+      document.getElementById('posterSubmitBtn').innerText = "نشر البوستر / الإعلان";
+      document.getElementById('posterCancelBtn').classList.add('d-none');
+      const wrap = document.getElementById('posterVideoProgressWrap');
+      if (wrap) wrap.classList.add('d-none');
+    }
+
+    function renderPublicPosters() {
+      const container = document.getElementById('publicPostersContainer');
+      const filterLabel = document.getElementById('postersFilterLabel');
+      if (!container) return;
+
+      if (filterLabel) {
+        filterLabel.innerText = currentCategoryFilter;
+      }
+
+      const keys = Object.keys(postersData).reverse();
+      let filteredKeys = keys;
+      if (currentCategoryFilter !== 'الكل') {
+        filteredKeys = filteredKeys.filter(k => postersData[k].category === currentCategoryFilter);
+      }
+
+      if (filteredKeys.length === 0) {
+        container.innerHTML = `<div class="text-center text-muted small py-3">لا توجد بوسترات أو إعلانات مضافة لقسم (${currentCategoryFilter}) حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredKeys.map(k => {
+        const item = postersData[k];
+        return `
+          <div class="col-md-4 col-sm-6">
+            <div class="poster-card tilt-item">
+              <div>
+                <div class="poster-media-box">
+                  <span class="badge bg-info text-dark position-absolute top-0 end-0 m-2 fw-bold shadow-sm" style="z-index: 4; font-size: 0.7rem;">${item.posterType || 'بوستر / إعلان'}</span>
+                  <span class="badge bg-danger position-absolute top-0 start-0 m-2 fw-bold shadow-sm" style="z-index: 4; font-size: 0.68rem;">${item.category}</span>
+                  ${item.imageUrl ? `<img src="${item.imageUrl}" alt="بوستر ${item.category}" onclick="openZoomImage('${item.imageUrl}')">` : ''}
+                  ${(!item.imageUrl && item.videoUrl) ? `<video src="${item.videoUrl}" controls></video>` : ''}
+                </div>
+                ${(item.imageUrl && item.videoUrl) ? `
+                  <div class="p-2 bg-dark">
+                    <video src="${item.videoUrl}" controls class="w-100 rounded" style="max-height: 200px;"></video>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="p-3 bg-white border-top">
+                <div class="d-flex justify-content-between align-items-center small">
+                  <span class="fw-bold text-dark"><i class="fa-solid fa-palette text-info me-1"></i>عمل: <span class="text-primary">${item.creator || 'فريق العمل'}</span></span>
+                  <span class="text-muted" style="font-size: 0.7rem;">${new Date(item.createdAt || Date.now()).toLocaleDateString('ar-EG')}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      applyVanillaTilt();
+    }
+
+    function renderAdminPostersList() {
+      const container = document.getElementById('adminPostersList');
+      if (!container) return;
+      const keys = Object.keys(postersData).reverse();
+      if (keys.length === 0) {
+        container.innerHTML = '<span class="text-muted small">لا توجد بوسترات أو إعلانات منشورة.</span>';
+        return;
+      }
+      container.innerHTML = keys.map(k => {
+        const item = postersData[k];
+        return `
+          <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+            <div>
+              <span class="badge bg-info text-dark me-1">${item.posterType || 'بوستر'}</span>
+              <span class="small fw-bold">${item.category}</span>
+              <span class="text-muted small"> — عمل: <strong>${item.creator}</strong></span>
+            </div>
+            <div>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-1 me-1" onclick="editPoster('${k}')"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1" onclick="db.ref('crisisPosters/${k}').remove()"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // PDF Library
@@ -2503,7 +2778,7 @@
     }
 
     function switchAdminTab(tab) {
-      ['Publish', 'Pending', 'ManageNews', 'Control', 'Podcast', 'Categories', 'Pdflib', 'Team', 'Profaccount', 'Devaccount', 'About'].forEach(t => {
+      ['Publish', 'Posters', 'Pending', 'ManageNews', 'Control', 'Podcast', 'Categories', 'Pdflib', 'Team', 'Profaccount', 'Devaccount', 'About'].forEach(t => {
         const el = document.getElementById('adminTab' + t);
         if(el) el.classList.add('d-none');
       });
